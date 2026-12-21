@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Condo Decision Companion — วิเคราะห์รอบด้านก่อนวางมัดจำ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F2EC;
+    --bg-dot: #E6E2D8;
+    --surface: #FFFFFF;
+    --surface-soft: #F9F8F5;
+    --surface-muted: #EFECE6;
+    --ink: #181715;
+    --ink-2: #4A4741;
+    --ink-3: #7A756C;
+    --border: #E2DDD3;
+    --border-strong: #CCC5B8;
+
+    --accent: #1D4D42;
+    --accent-hover: #153B32;
+    --accent-soft: #E9F2EF;
+    --accent-border: #B9D4CC;
+
+    --terra: #B55436;
+    --terra-soft: #FBF0EC;
+
+    --slate: #3E5C76;
+    --slate-soft: #EEF3F7;
+
+    --danger: #A12B2B;
+    --danger-bg: #FCF2F2;
+    --danger-border: #EAC5C5;
+
+    --warn: #8C5A0F;
+    --warn-bg: #FDF7EA;
+    --warn-border: #EBD8AC;
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-xs: 0 1px 2px rgba(24, 23, 21, 0.04);
+    --shadow-sm: 0 2px 8px rgba(24, 23, 21, 0.06);
+    --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 0.75px, transparent 0.75px);
+    background-size: 20px 20px;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+
+  /* ===== Top Header ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(29, 77, 66, 0.22);
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 1px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .save-pill {
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .save-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #237A57;
+  }
+
+  /* ===== Segmented Mode Switcher ===== */
+  .mode-bar {
+    max-width: 1160px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--surface-muted);
+    padding: 4px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .mode-tab svg { opacity: 0.7; flex-shrink: 0; }
+  .mode-tab:hover { color: var(--ink); }
+
+  .mode-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .mode-tab.active svg { opacity: 1; }
+
+  .tab-count {
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .mode-tab.active .tab-count {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .mode-tab { font-size: 12px; padding: 8px 6px; gap: 4px; }
+    .mode-tab .tab-full { display: none; }
+  }
+  @media (min-width: 561px) {
+    .mode-tab .tab-short { display: none; }
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    appearance: none;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    transition: all 0.14s ease;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .btn:hover { background: var(--surface-soft); border-color: #B4AC9E; }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(29, 77, 66, 0.24);
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--surface-muted); color: var(--ink); }
+
+  .btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--surface); }
+  .btn-danger:hover { background: var(--danger-bg); }
+
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; min-height: 30px; }
+
+  /* ===== Container & Headers ===== */
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 18px 16px 88px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .section-desc {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  /* ===== Surfaces / Panels ===== */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 14px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .icon-chip.terra { background: var(--terra-soft); color: var(--terra); }
+  .icon-chip.slate { background: var(--slate-soft); color: var(--slate); }
+
+  /* ===== KPI Cards ===== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-card.highlight {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .kpi-label { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+  .kpi-card.highlight .kpi-label { color: rgba(255, 255, 255, 0.78); }
+
+  .kpi-val {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .kpi-card.highlight .kpi-val { color: #FFFFFF; }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-card.highlight .kpi-sub { color: rgba(255, 255, 255, 0.85); }
+
+  @media (max-width: 720px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-val { font-size: 18px; }
+  }
+
+  /* ===== Rule Bar (Dealbreakers) ===== */
+  .rule-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+
+  .rule-toggle {
+    width: 100%;
+    appearance: none;
+    border: none;
+    background: var(--surface-soft);
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+  }
+
+  .rule-toggle.open { border-bottom-color: var(--border); }
+
+  .rule-summary-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  .rule-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .rule-grid {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 960px) { .rule-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .rule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rule-summary-tags { display: none; }
+  }
+
+  /* ===== Grids & Inputs ===== */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  @media (max-width: 820px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: var(--font);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29, 77, 66, 0.12);
+  }
+
+  .field textarea { resize: vertical; min-height: 76px; }
+  .field-hint { font-size: 11px; color: var(--ink-3); }
+
+  /* ===== Badges ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .badge-ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .badge-neutral { background: var(--surface-muted); color: var(--ink-2); border-color: var(--border); }
+  .badge-slate { background: var(--slate-soft); color: var(--slate); border-color: #C5D5E2; }
+
+  /* ===== Filter View: Desktop Table + Mobile Card List ===== */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { background: var(--surface-soft); font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #FAF9F6; }
+  tr.row-dealbreaker td { background: #FDF6F6; }
+  tr.row-dealbreaker:hover td { background: #FAEDED; }
+  .td-right { text-align: right; }
+
+  .mobile-unit-list { display: none; flex-direction: column; gap: 10px; }
+  @media (max-width: 860px) {
+    .desktop-table { display: none; }
+    .mobile-unit-list { display: flex; }
+  }
+
+  .m-unit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .m-unit-card.bad { border-color: var(--danger-border); background: #FDF8F8; }
+
+  .m-unit-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  @media (max-width: 440px) { .m-unit-metrics { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ===== Condo Selector Pills (Mode 2) ===== */
+  .unit-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .unit-pill {
+    appearance: none;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .unit-pill.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .dot-status { width: 7px; height: 7px; border-radius: 50%; background: #237A57; display: inline-block; }
+  .dot-status.warn { background: #C2821B; }
+  .dot-status.danger { background: #C53030; }
+
+  /* ===== Progress Bar ===== */
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .progress-track { flex: 1; height: 7px; background: var(--surface-muted); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+  .progress-fill.warn { background: #C2821B; }
+
+  /* ===== Tactile Checklist Cards ===== */
+  .check-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 700px) { .check-list { grid-template-columns: 1fr; } }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s ease;
+  }
+  .check-item:hover { border-color: var(--border-strong); background: var(--surface-soft); }
+  .check-item.checked { background: var(--accent-soft); border-color: var(--accent-border); }
+  .check-item.is-flag { background: var(--danger-bg); border-color: var(--danger-border); }
+  .check-item input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+
+  .check-box-ui {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border-strong);
+    background: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: transparent;
+  }
+  .check-item.checked .check-box-ui { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .check-item.is-flag .check-box-ui { border-color: #C98282; background: #FFFFFF; }
+
+  .check-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.35; }
+  .check-note { font-size: 11px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
+
+  /* ===== Sticky Bottom Save Bar ===== */
+  .mobile-save-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    box-shadow: 0 -2px 10px rgba(24, 23, 21, 0.05);
+  }
+
+  .mobile-save-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ===== Alerts ===== */
+  .alert-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .alert-box.warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
+  .alert-box.ok { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+  .alert-box svg { flex-shrink: 0; margin-top: 2px; }
+
+  /* ===== Sliders (Mode 3) ===== */
+  .slider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; }
+  @media (max-width: 900px) { .slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .slider-grid { grid-template-columns: 1fr; } }
+
+  .slider-card { display: flex; flex-direction: column; gap: 6px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; }
+  .slider-head strong { font-weight: 600; color: var(--ink); }
+  .slider-head span { font-size: 11px; color: var(--ink-3); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  /* ===== Radar & Showdown ===== */
+  .radar-panel {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 760px) { .radar-panel { grid-template-columns: 1fr; justify-items: center; } }
+
+  .radar-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    font-size: 12.5px;
+  }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 8px; flex-shrink: 0; }
+
+  .showdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+
+  .showdown-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .showdown-card.winner {
+    border-color: var(--accent);
+    border-width: 1.5px;
+    box-shadow: 0 4px 14px rgba(29, 77, 66, 0.09);
+  }
+
+  .ring-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; }
+  .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .ring-num { font-size: 19px; font-weight: 700; color: var(--ink); }
+  .ring-sub { font-size: 9.5px; color: var(--ink-3); margin-top: 1px; }
+
+  .metric-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .score-bar-wrap { display: flex; flex-direction: column; gap: 7px; }
+  .score-bar-row { display: grid; grid-template-columns: 105px 1fr 30px; align-items: center; gap: 9px; font-size: 12px; color: var(--ink-2); }
+  .bar-track { height: 7px; background: var(--surface-muted); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .bar-fill.slate { background: var(--slate); }
+  .bar-fill.terra { background: var(--terra); }
+  .bar-fill.muted { background: #8E877B; }
+
+  .pros-cons-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  @media (max-width: 480px) { .pros-cons-box { grid-template-columns: 1fr; } }
+
+  .pc-col {
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .pc-col ul { margin: 4px 0 0 15px; padding: 0; line-height: 1.45; }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media print {
+    .topbar, .mode-bar, .mobile-save-bar, .no-print { display: none !important; }
+    body { background: #FFFFFF; background-image: none; }
+    .container { padding: 0; max-width: 100%; }
+    .panel, .showdown-card { break-inside: avoid; box-shadow: none; border-color: #CCCCCC; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/>
+          <path d="M5 21V7l8-4v18"/>
+          <path d="M19 21V11l-6-4"/>
+          <path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Condo Decision Companion</div>
+        <div class="brand-sub">วิเคราะห์ครบ 5 มิติ: การเงิน ทำเล ที่จอดรถ สภาพห้อง และสัญญา</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span class="save-pill"><span class="save-dot"></span><span id="saveStatus">บันทึกในเครื่องแล้ว</span></span>
+      <button class="btn btn-sm" id="btnExport" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn-sm" id="btnImportTrigger" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import
+      </button>
+      <input type="file" id="importFile" accept=".json" class="hidden">
+      <button class="btn btn-sm btn-primary" id="btnAddUnit" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        เพิ่มห้อง
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mode-bar">
+  <div class="segmented" role="tablist">
+    <button class="mode-tab active" data-mode="filter" type="button" role="tab">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span class="tab-full">1. คัดกรองเร็ว</span>
+      <span class="tab-short">1. คัดกรอง</span>
+      <span class="tab-count num" id="tabCountFilter">0</span>
+    </button>
+    <button class="mode-tab" data-mode="inspect" type="button" role="tab">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="tab-full">2. ตรวจครบ 5 มิติ</span>
+      <span class="tab-short">2. ตรวจห้อง</span>
+    </button>
+    <button class="mode-tab" data-mode="showdown" type="button" role="tab">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="tab-full">3. ชี้ขาดก่อนเซ็น</span>
+      <span class="tab-short">3. ชี้ขาด</span>
+    </button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- ================= MODE 1: QUICK FILTER ================= -->
+  <section id="mode-filter">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">คัดกรองเร็วด้วยต้นทุนจริง &amp; ทำเล</h1>
+        <p class="section-desc">ตั้งเงื่อนไขที่รับไม่ได้ (Dealbreaker) เพื่อตัดห้องที่ไม่ผ่านเกณฑ์ก่อนเสียเวลาเดินทางไปดูหน้างาน</p>
+      </div>
+      <button class="btn btn-sm btn-ghost" id="btnResetSample" type="button">รีเซ็ตข้อมูลตัวอย่าง</button>
+    </div>
+
+    <div class="kpi-row" id="filterKpis"></div>
+
+    <div class="rule-panel">
+      <button class="rule-toggle" id="btnToggleRules" type="button">
+        <span style="display:inline-flex; align-items:center; gap:7px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          เงื่อนไขคัดกรอง (Dealbreaker) &amp; ดอกเบี้ยผ่อน
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <span class="rule-summary-tags" id="ruleSummaryTags"></span>
+          <svg id="ruleChevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform 0.15s;"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-grid hidden" id="ruleGridBody">
+        <div class="field">
+          <label>งบราคาห้องสูงสุด (บาท)</label>
+          <input type="number" id="ruleMaxPrice" step="50000" class="num">
+        </div>
+        <div class="field">
+          <label>ค่าส่วนกลางสูงสุด (บ./ตร.ม.)</label>
+          <input type="number" id="ruleMaxFee" step="5" class="num">
+        </div>
+        <div class="field">
+          <label>ที่จอดรถขั้นต่ำ (%)</label>
+          <input type="number" id="ruleMinParking" step="5" min="0" max="100" class="num">
+        </div>
+        <div class="field">
+          <label>ดอกเบี้ยประเมิน (%/ปี)</label>
+          <input type="number" id="ruleInterest" step="0.1" min="0" max="12" class="num">
+        </div>
+        <div class="field">
+          <label>ระยะเวลาผ่อน (ปี)</label>
+          <input type="number" id="ruleYears" step="1" min="5" max="40" class="num">
+        </div>
+        <div class="field">
+          <label>รถยนต์ + มอเตอร์ไซค์</label>
+          <select id="ruleRequireCarMoto">
+            <option value="yes">จำเป็น (ตัดห้องที่ไม่ได้)</option>
+            <option value="no">ไม่บังคับ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap desktop-table">
+      <table>
+        <thead>
+          <tr>
+            <th>โครงการ / ห้อง</th>
+            <th>สถานะเกณฑ์</th>
+            <th class="td-right">ราคา / ตร.ม.</th>
+            <th class="td-right">ผ่อน+ส่วนกลาง<br>/เดือน</th>
+            <th class="td-right">Net Yield</th>
+            <th class="td-right">คะแนนทำเล<br>(เดินทาง)</th>
+            <th class="td-right">ที่จอดรถ</th>
+            <th class="td-right">คะแนน<br>รวม</th>
+            <th class="td-right">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="filterTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="mobile-unit-list" id="mobileUnitList"></div>
+  </section>
+
+  <!-- ================= MODE 2: ON-SITE INSPECTOR ================= -->
+  <section id="mode-inspect" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">ตรวจครบ 5 มิติก่อนวางมัดจำ</h1>
+        <p class="section-desc">กรอกข้อมูลการเงิน วิเคราะห์ทำเลรอบด้าน ที่จอดรถ สภาพห้อง และด่านสกัดเอกสารสัญญา</p>
+      </div>
+      <button class="btn btn-sm btn-danger" id="btnDeleteUnit" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        ลบห้องนี้
+      </button>
+    </div>
+
+    <div class="unit-strip" id="unitStrip"></div>
+    <div id="inspectAlert"></div>
+    <div class="kpi-row" id="unitLiveCalc"></div>
+
+    <!-- Pillar 1: Finance & Exit -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          มิติที่ 1: การเงิน &amp; ทางหนีทีไล่ (Exit Strategy)
+        </span>
+        <select id="uType" style="width:auto; padding:5px 10px; font-size:12px; border-radius:6px; border:1px solid var(--border-strong); font-family:var(--font); background:var(--surface-soft);">
+          <option value="resale">ห้องมือสอง</option>
+          <option value="new">ห้องมือหนึ่ง</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>ชื่อโครงการ / ตึก / ชั้น</label>
+          <input type="text" id="uName" placeholder="เช่น ดีคอนโด รามอินทรา ตึก D ชั้น 2">
+        </div>
+        <div class="field">
+          <label>โซน / ทำเล</label>
+          <input type="text" id="uZone" placeholder="เช่น รามอินทรา, ชินเขต, พหลโยธิน">
+        </div>
+        <div class="field">
+          <label>ราคาห้อง (บาท)</label>
+          <input type="number" id="uPrice" step="10000" class="num">
+        </div>
+        <div class="field">
+          <label>ขนาดพื้นที่ (ตร.ม.)</label>
+          <input type="number" id="uSize" step="0.01" class="num">
+        </div>
+        <div class="field">
+          <label>ค่าส่วนกลาง (บาท/ตร.ม./เดือน)</label>
+          <input type="number" id="uFee" step="1" class="num">
+        </div>
+        <div class="field">
+          <label>ค่าจอดรถเพิ่มเติม (บาท/เดือน)</label>
+          <input type="number" id="uExtraParkingCost" step="50" class="num">
+        </div>
+        <div class="field">
+          <label>ราคาตลาดเฉลี่ยโซน (บาท/ตร.ม.)</label>
+          <input type="number" id="uMarketSqm" step="1000" class="num">
+          <span class="field-hint">เทียบว่าถูกหรือแพงกว่าตลาด</span>
+        </div>
+        <div class="field">
+          <label>ค่าเช่าตลาดที่คาดว่าจะได้ (บาท/เดือน)</label>
+          <input type="number" id="uRent" step="500" class="num">
+          <span class="field-hint">ใช้คำนวณ Net Yield และกระแสเงินสดหากปล่อยเช่า</span>
+        </div>
+        <div class="field">
+          <label>สภาพคล่องขายต่อ / ปล่อยเช่า (1–5)</label>
+          <select id="uLiquidity">
+            <option value="5">5 — ปล่อยง่ายมาก ดีมานด์สูงทั้งปี</option>
+            <option value="4">4 — มีคนหาเรื่อยๆ ออกได้ไม่นาน</option>
+            <option value="3">3 — ปานกลาง ต้องตั้งราคาดีถึงออก</option>
+            <option value="2">2 — คู่แข่งเยอะ / ปล่อยค่อนข้างช้า</option>
+            <option value="1">1 — ออกยากมาก ต้องยอมตัดราคา</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pillar 2: Comprehensive Location & Accessibility -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip slate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          มิติที่ 2: ทำเลและการเดินทาง (Location Intelligence)
+        </span>
+        <span class="badge badge-slate num" id="locBadge">คะแนนทำเล -/100</span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>ระยะเวลาเดินทางจริง (นาที/เที่ยว)</label>
+          <input type="number" id="uCommuteMin" step="1" class="num">
+          <span class="field-hint">คำนวณเข้าคะแนนทำเลอัตโนมัติ (ยิ่งสั้นคะแนนยิ่งสูง)</span>
+        </div>
+        <div class="field">
+          <label>ระยะห่างรถไฟฟ้า / ทางด่วน (กม.)</label>
+          <input type="number" id="uTransitKm" step="0.1" min="0" class="num">
+          <span class="field-hint">จุดต่อรถไฟฟ้าหรือทางขึ้นด่วนที่ใกล้ที่สุด</span>
+        </div>
+        <div class="field">
+          <label>ความสะดวกเดินทางด้วยพาหนะประจำ (1–5)</label>
+          <select id="uCommuteScore">
+            <option value="5">5 — ตรง สะดวก ปลอดภัย</option>
+            <option value="4">4 — เดินทางง่าย รถไม่ติดมาก</option>
+            <option value="3">3 — พอรับได้ มีจุดติดบางช่วง</option>
+            <option value="2">2 — อ้อมหรือติดขัดบ่อย</option>
+            <option value="1">1 — ลำบากมาก / เสี่ยงอุบัติเหตุ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>การเข้า–ออก / จุดกลับรถ / ปากซอย (1–5)</label>
+          <select id="uAccessScore">
+            <option value="5">5 — ติดถนนใหญ่ / ออกได้หลายทาง</option>
+            <option value="4">4 — ซอยไม่ลึก กลับรถสะดวก</option>
+            <option value="3">3 — เข้าซอยพอประมาณ มีช่วงติด</option>
+            <option value="2">2 — ซอยลึก / จุดกลับรถไกล</option>
+            <option value="1">1 — เข้า–ออกทางเดียว รถติดหนัก</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>สิ่งอำนวยความสะดวก &amp; ไลฟ์สไตล์ (1–5)</label>
+          <select id="uAmenityScore">
+            <option value="5">5 — ครบมาก (ของกิน, ร้านค้า, สวน/ที่วิ่ง, รพ.)</option>
+            <option value="4">4 — สะดวก หาของกินและใช้ชีวิตง่าย</option>
+            <option value="3">3 — พอมีรอบโครงการ ต้องขับรถบ้าง</option>
+            <option value="2">2 — ค่อนข้างเงียบเหงา ร้านค้าน้อย</option>
+            <option value="1">1 — ขาดแคลน ต้องออกนอกย่านตลอด</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ความปลอดภัยรอบโครงการช่วงค่ำ (1–5)</label>
+          <select id="uSafetyNight">
+            <option value="5">5 — ไฟสว่าง คึกคัก ทางเท้าดี</option>
+            <option value="4">4 — ปลอดภัย เดินเข้า–ออกได้ปกติ</option>
+            <option value="3">3 — พอใช้ มีช่วงมืดบางจุด</option>
+            <option value="2">2 — ค่อนข้างเปลี่ยวช่วงดึก</option>
+            <option value="1">1 — มืดและเปลี่ยวมาก เสี่ยงอันตราย</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ศักยภาพอนาคต &amp; การเติบโตย่าน (1–5)</label>
+          <select id="uGrowthScore">
+            <option value="5">5 — มีโครงการรถไฟฟ้า/ถนน/ศูนย์การค้าชัดเจน</option>
+            <option value="4">4 — ย่านกำลังพัฒนา ต่อเนื่อง</option>
+            <option value="3">3 — ทรงตัว ไม่มีปัจจัยบวกหรือลบใหญ่</option>
+            <option value="2">2 — อิ่มตัว / อาคารใหม่ขึ้นแย่งดีมานด์</option>
+            <option value="1">1 — มีแนวโน้มเสื่อมโทรมหรือมีมลภาวะ</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label>หมายเหตุทำเล (จุดเด่น/จุดด้อยเฉพาะย่าน)</label>
+          <input type="text" id="uLocationNote" placeholder="เช่น ใกล้สวนสาธารณะสำหรับวิ่งหลังเลิกงาน, ซอยเชื่อมทางลัดไปถนนใหญ่ได้, ระวังน้ำขังช่วงฝนตกหนัก">
+        </div>
+      </div>
+    </div>
+
+    <!-- Pillar 3: Parking -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip terra">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+          </span>
+          มิติที่ 3: ที่จอดรถ (รถยนต์ + มอเตอร์ไซค์)
+        </span>
+        <span class="badge badge-neutral num" id="parkBadge">คะแนน -/100</span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>สัดส่วนที่จอดรถยนต์ (%)</label>
+          <input type="number" id="uParkingPct" step="1" min="0" max="150" class="num">
+        </div>
+        <div class="field">
+          <label>สิทธิ์จอดรถยนต์ + มอเตอร์ไซค์</label>
+          <select id="uCarMoto">
+            <option value="yes">ได้ทั้งรถยนต์และมอเตอร์ไซค์</option>
+            <option value="limited">ได้แต่มีเงื่อนไข / รอคิว</option>
+            <option value="no">ไม่ได้ / ไม่แน่นอน</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>กฎจอดรถยนต์ค้างหลายวัน (วันธรรมดา)</label>
+          <select id="uMultiDay">
+            <option value="ok">อนุญาต ไม่มีปัญหา</option>
+            <option value="check">ต้องแจ้งนิติฯ / ยังไม่ชัด</option>
+            <option value="bad">ห้ามจอดค้าง / ยึดที่จอด</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ความหนาแน่นลานจอดช่วง 20:00–24:00</label>
+          <select id="uNightCrowd">
+            <option value="5">ว่างสบาย หาซองได้ทันที</option>
+            <option value="4">เริ่มแน่น แต่ยังมีซองปกติ</option>
+            <option value="3">ต้องวนหา / ซ้อนคันบางส่วน</option>
+            <option value="2">แน่นมาก ซ้อนคันเกือบเต็ม</option>
+            <option value="1">ไม่มีที่จอดหลัง 2 ทุ่ม</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ทิศระเบียง / ความร้อน</label>
+          <select id="uDirection">
+            <option value="5">เหนือ / ตะวันออก (ไม่ร้อนบ่าย)</option>
+            <option value="4">ตะวันออกเฉียงเหนือ / ใต้ลมดี</option>
+            <option value="3">ตะวันออกเฉียงใต้</option>
+            <option value="2">ตะวันตกเฉียงใต้ / แดดบ่ายบางส่วน</option>
+            <option value="1">ตะวันตกเต็ม (ร้อนบ่าย)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>วิว / ความเป็นส่วนตัว (1–5)</label>
+          <select id="uViewScore">
+            <option value="5">5 — วิวโล่ง ถาวร ไม่ชนตึก</option>
+            <option value="4">4 — วิวสระ/สวน ไม่แออัด</option>
+            <option value="3">3 — พอใช้ มีระยะห่างจากตึกข้าง</option>
+            <option value="2">2 — บล็อกวิวบางส่วน / คนมองเห็นง่าย</option>
+            <option value="1">1 — ชนผนัง / เสี่ยงโดนตึกใหม่บัง</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pillar 4: Physical Inspection -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          มิติที่ 4: สภาพห้อง ตึก และความเสี่ยงรอบข้าง
+        </span>
+        <span class="badge badge-neutral num" id="physBadge">0/6</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="physBar" style="width:0%"></div></div>
+      </div>
+      <div class="check-list" id="physicalChecklist"></div>
+    </div>
+
+    <!-- Pillar 5: Red Flag Gate -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip terra">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          มิติที่ 5: ด่านสกัดก่อนวางมัดจำ (เอกสารและสัญญา)
+        </span>
+        <span class="badge badge-warn num" id="docBadge">0/6</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill warn" id="docBar" style="width:0%"></div></div>
+      </div>
+      <div class="check-list" id="docChecklist"></div>
+    </div>
+
+    <!-- Notes -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          บันทึกแยกข้อเท็จจริง กับ ความรู้สึก
+        </span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>ข้อเท็จจริง / คำพูดเซลล์ที่ต้องตามต่อ</label>
+          <textarea id="uFactNote" placeholder="เช่น รอใบปลอดหนี้จากนิติฯ, ค่าโอนคนละครึ่ง, เช็กประวัติซ่อมท่อชั้น 2"></textarea>
+        </div>
+        <div class="field">
+          <label>ความรู้สึกส่วนตัว (แยกไว้ไม่ให้กลบคะแนนจริง)</label>
+          <textarea id="uFeelNote" placeholder="เช่น ชอบบรรยากาศวิวสระ เงียบสงบ แต่กังวลตอนจอดซ้อนคัน"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-save-bar no-print">
+      <div class="mobile-save-inner">
+        <div style="font-size:12px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          กำลังแก้: <strong id="stickyUnitName">-</strong>
+        </div>
+        <button class="btn btn-primary" id="btnUpdateUnitBottom" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          อัปเดต / บันทึกข้อมูล
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODE 3: FINAL SHOWDOWN ================= -->
+  <section id="mode-showdown" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">ชี้ขาดก่อนเซ็น (วิเคราะห์ครบ 5 มิติ)</h1>
+        <p class="section-desc">เทียบเรดาร์คะแนน ปรับน้ำหนักตามสไตล์คุณ และดูจุดเด่น–จุดเสี่ยงอัตโนมัติก่อนวางมัดจำ</p>
+      </div>
+      <button class="btn btn-sm no-print" type="button" onclick="window.print()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        พิมพ์ / PDF
+      </button>
+    </div>
+
+    <!-- 5-Axis Radar Comparison -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip slate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 8.5 18 20 6 20 3 8.5 12 2"/></svg>
+          </span>
+          แผนภูมิเทียบสมดุล 5 มิติ (สูงสุด 3 ห้องแรก)
+        </span>
+      </div>
+      <div class="radar-panel">
+        <div id="radarContainer"></div>
+        <div class="radar-legend" id="radarLegend"></div>
+      </div>
+    </div>
+
+    <!-- 5 Sliders -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          </span>
+          น้ำหนักคะแนนตามสไตล์คุณ (รวม <span id="weightTotal" class="num">100</span>%)
+        </span>
+        <button class="btn btn-sm btn-ghost" id="btnNormalizeWeights" type="button">รีเซ็ตสัดส่วนมาตรฐาน</button>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-card">
+          <div class="slider-head">
+            <div><strong>การเงิน &amp; ทางหนีทีไล่</strong> <span>(ราคา/Yield/คล่อง)</span></div>
+            <strong class="num" id="wFinanceVal"></strong>
+          </div>
+          <input type="range" id="wFinance" min="0" max="100" step="5">
+        </div>
+        <div class="slider-card">
+          <div class="slider-head">
+            <div><strong>ทำเล &amp; การเดินทาง</strong> <span>(เวลา/เข้าออก/ย่าน)</span></div>
+            <strong class="num" id="wLocationVal"></strong>
+          </div>
+          <input type="range" id="wLocation" min="0" max="100" step="5">
+        </div>
+        <div class="slider-card">
+          <div class="slider-head">
+            <div><strong>ที่จอดรถ</strong> <span>(รถ+มอไซค์/ค้างวัน)</span></div>
+            <strong class="num" id="wParkingVal"></strong>
+          </div>
+          <input type="range" id="wParking" min="0" max="100" step="5">
+        </div>
+        <div class="slider-card">
+          <div class="slider-head">
+            <div><strong>สภาพห้อง &amp; ตึก</strong> <span>(ทิศ/วิว/น้ำรั่ว)</span></div>
+            <strong class="num" id="wConditionVal"></strong>
+          </div>
+          <input type="range" id="wCondition" min="0" max="100" step="5">
+        </div>
+        <div class="slider-card">
+          <div class="slider-head">
+            <div><strong>สัญญา &amp; นิติฯ</strong> <span>(เอกสาร/Red Flag)</span></div>
+            <strong class="num" id="wSafetyVal"></strong>
+          </div>
+          <input type="range" id="wSafety" min="0" max="100" step="5">
+        </div>
+      </div>
+    </div>
+
+    <div class="showdown-grid" id="showdownGrid"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'condo_decision_companion_v1';
+
+  const CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const ALERT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  const OK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+
+  const PHYSICAL_ITEMS = [
+    { id: 'noLeak', title: 'ไม่มีคราบน้ำรั่วซึม รอยร้าว หรือเชื้อรา', note: 'ตรวจเพดาน ขอบหน้าต่าง มุมห้องน้ำ และท่อใต้อ่าง' },
+    { id: 'noNoise', title: 'เงียบ ไม่มีเสียงรบกวนจากลิฟต์ ถนน หรือห้องขยะ', note: 'ทดลองปิดประตูหน้าต่างฟังเสียงจริง' },
+    { id: 'noSmell', title: 'ไม่มีกลิ่นท่อ กลิ่นขยะ หรือกลิ่นควันจากระเบียง', note: 'เช็กบริเวณท่อระบายน้ำในห้องน้ำและครัว' },
+    { id: 'buildingGood', title: 'สภาพตึก ลิฟต์ และส่วนกลางดูแลสมกับค่าส่วนกลาง', note: 'สังเกตไฟทางเดิน ความสะอาด และกระดานประกาศนิติฯ' },
+    { id: 'noFlood', title: 'ซอยและหน้าโครงการไม่มีประวัติน้ำท่วมขังหนัก', note: 'ถามคนในพื้นที่หรือวินมอเตอร์ไซค์ใกล้โครงการ' },
+    { id: 'floorOk', title: 'ระดับชั้นเหมาะสม (ไม่เจอยุง ท่อตัน หรือรอลิฟต์นาน)', note: 'โดยเฉพาะชั้น 2–3 ให้เช็กระบบท่อน้ำทิ้งและจุดทิ้งขยะ' }
+  ];
+
+  const DOC_ITEMS = [
+    { id: 'juristicRules', title: 'ได้รับระเบียบนิติบุคคลฉบับเต็มแล้ว', note: 'ตรวจกฎที่จอดรถ กฎปล่อยเช่า และกฎสัตว์เลี้ยง' },
+    { id: 'debtFree', title: 'ยืนยันสถานะปลอดหนี้ค่าส่วนกลาง / ค้างจ่ายต่ำ', note: 'มือสองต้องมีใบปลอดหนี้ก่อนโอน มือหนึ่งดูแผนกองทุน' },
+    { id: 'refundClause', title: 'สัญญามีเงื่อนไขคืนเงินมัดจำกรณีกู้ไม่ผ่านชัดเจน', note: 'ระบุระยะเวลาและช่องทางการคืนเงินเป็นลายลักษณ์อักษร' },
+    { id: 'defectClause', title: 'ระบุเงื่อนไขซ่อมแซมหรือลดราคาหากพบข้อบกพร่องใหญ่', note: 'ครอบคลุมงานระบบไฟ ประปา และการรั่วซึม' },
+    { id: 'parkingVerified', title: 'ยืนยันสิทธิ์จอดรถยนต์ + มอเตอร์ไซค์เป็นลายลักษณ์อักษร', note: 'ไม่เชื่อแค่คำบอกปากเปล่าของเซลล์' },
+    { id: 'noRedFlag', title: 'ไม่พบข้อพิพาทนิติฯ หรือปัญหาโครงสร้างร้ายแรง', note: 'ตรวจป้ายประกาศนิติฯ และสอบถามลูกบ้าน' }
+  ];
+
+  function defaultWeights() {
+    return { finance: 25, location: 25, parking: 20, condition: 15, safety: 15 };
+  }
+
+  function createSampleState() {
+    return {
+      rules: { maxPrice: 2000000, maxFee: 50, minParking: 40, interest: 3.5, years: 30, requireCarMoto: 'yes' },
+      weights: defaultWeights(),
+      selectedUnitId: 'u1',
+      units: [
+        {
+          id: 'u1', type: 'resale', name: 'ดีคอนโด รามอินทรา ตึก D ชั้น 2', zone: 'รามอินทรา',
+          price: 1500000, size: 30.30, fee: 38, extraParkingCost: 0, marketSqm: 54000, rent: 7500, liquidity: 4,
+          commuteMin: 35, transitKm: 1.5, commuteScore: 4, accessScore: 4, amenityScore: 4, safetyNight: 4, growthScore: 4,
+          locationNote: 'ติดถนนรามอินทรา ใกล้ทางด่วนและจุดเชื่อมต่อสายสีชมพู ต้องเช็กเวลารถติดช่วงเร่งด่วน',
+          parkingPct: 50, carMoto: 'yes', multiDay: 'check', nightCrowd: 3, direction: 5, viewScore: 4,
+          physical: { noLeak: true, noNoise: true, noSmell: true, buildingGood: true, noFlood: false, floorOk: false },
+          docs: { juristicRules: false, debtFree: false, refundClause: false, defectClause: false, parkingVerified: false, noRedFlag: true },
+          factNote: 'ห้องครบเฟอร์นิเจอร์ วิวสระ ทิศตะวันออก ยังต้องขอระเบียบนิติบุคคลฉบับเต็มและเช็กกฎจอดรถค้างหลายวัน',
+          feelNote: 'ไปดูห้องจริงแล้ว บรรยากาศน่าอยู่ แต่ยังไม่ได้เอกสารประกอบการตัดสินใจครบ'
+        },
+        {
+          id: 'u2', type: 'new', name: 'โครงการใหม่ ชินเขต (ตัวอย่างเปรียบเทียบ)', zone: 'ชินเขต-ประชาชื่น',
+          price: 1690000, size: 26.0, fee: 55, extraParkingCost: 0, marketSqm: 62000, rent: 8500, liquidity: 4,
+          commuteMin: 25, transitKm: 2.2, commuteScore: 4, accessScore: 3, amenityScore: 4, safetyNight: 4, growthScore: 4,
+          locationNote: 'เดินทางเข้าเมืองใกล้ขึ้นทางประชาชื่น แต่ซอยเข้า–ออกบางช่วงคับคั่ง',
+          parkingPct: 33, carMoto: 'limited', multiDay: 'check', nightCrowd: 3, direction: 4, viewScore: 4,
+          physical: { noLeak: true, noNoise: true, noSmell: true, buildingGood: true, noFlood: true, floorOk: true },
+          docs: { juristicRules: false, debtFree: true, refundClause: true, defectClause: true, parkingVerified: false, noRedFlag: true },
+          factNote: 'ตึกใหม่ ส่วนกลางดี แต่สัดส่วนที่จอดรถน้อยและค่าส่วนกลางสูงกว่าเกณฑ์ 50 บาท/ตร.ม.',
+          feelNote: 'ชอบความใหม่และเดินทางใกล้ขึ้น แต่กังวลเรื่องที่จอดรถระยะยาว'
+        }
+      ]
+    };
+  }
+
+  function migrateState(parsed) {
+    if (!parsed.weights || typeof parsed.weights.location !== 'number') {
+      parsed.weights = defaultWeights();
+    }
+    parsed.units = parsed.units.map(u => ({
+      liquidity: 3,
+      transitKm: 1.5,
+      accessScore: 3,
+      amenityScore: 3,
+      safetyNight: 3,
+      growthScore: 3,
+      viewScore: 3,
+      locationNote: '',
+      physical: {},
+      docs: {},
+      ...u
+    }));
+    return parsed;
+  }
+
+  let state = loadState();
+  let currentMode = 'filter';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.units) && parsed.units.length > 0) return migrateState(parsed);
+      }
+    } catch (e) {}
+    return createSampleState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date();
+      document.getElementById('saveStatus').textContent =
+        'บันทึกล่าสุด ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    } catch (e) {
+      document.getElementById('saveStatus').textContent = 'พื้นที่เก็บข้อมูลเต็ม';
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function fmtNum(n, digits = 0) {
+    if (!isFinite(n)) return '-';
+    return Number(n).toLocaleString('th-TH', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function calcMonthlyMortgage(principal, annualRatePct, years) {
+    if (!principal || principal <= 0 || !years) return 0;
+    const r = (annualRatePct / 100) / 12;
+    const n = years * 12;
+    if (r === 0) return principal / n;
+    return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  }
+
+  function evaluateUnit(u) {
+    const size = Math.max(1, Number(u.size) || 1);
+    const price = Number(u.price) || 0;
+    const feeRate = Number(u.fee) || 0;
+    const pricePerSqm = price / size;
+    const monthlyFee = feeRate * size;
+    const extraPark = Number(u.extraParkingCost) || 0;
+    const mortgage = calcMonthlyMortgage(price, Number(state.rules.interest) || 0, Number(state.rules.years) || 30);
+    const trueMonthlyCost = mortgage + monthlyFee + extraPark;
+    const rent = Number(u.rent) || 0;
+    const annualNetRent = (rent * 11) - ((monthlyFee + extraPark) * 12);
+    const netYield = price > 0 ? (annualNetRent / price) * 100 : 0;
+    const monthlyCashflow = rent - trueMonthlyCost;
+
+    const dealbreakers = [];
+    if (price > state.rules.maxPrice) dealbreakers.push('ราคาเกินงบ ' + fmtNum(state.rules.maxPrice));
+    if (feeRate > state.rules.maxFee) dealbreakers.push('ส่วนกลางเกิน ' + state.rules.maxFee + ' บ./ตร.ม.');
+    if ((Number(u.parkingPct) || 0) < state.rules.minParking) dealbreakers.push('ที่จอดรถต่ำกว่า ' + state.rules.minParking + '%');
+    if (state.rules.requireCarMoto === 'yes' && u.carMoto === 'no') dealbreakers.push('จอดรถยนต์+มอไซค์ไม่ได้');
+    if (u.multiDay === 'bad') dealbreakers.push('ห้ามจอดรถค้างหลายวัน');
+
+    // Pillar 1: Finance & Exit (0-100)
+    let marketScore = 70;
+    if (u.marketSqm > 0) {
+      const diffPct = (u.marketSqm - pricePerSqm) / u.marketSqm;
+      marketScore = Math.max(20, Math.min(100, 70 + diffPct * 180));
+    }
+    const yieldScore = Math.max(20, Math.min(100, (netYield / 6) * 100));
+    const feeScore = Math.max(20, Math.min(100, 100 - Math.max(0, feeRate - 30) * 2.2));
+    const liqScore = ((Number(u.liquidity) || 3) / 5) * 100;
+    const financeScore = Math.round(marketScore * 0.35 + yieldScore * 0.25 + feeScore * 0.20 + liqScore * 0.20);
+
+    // Pillar 2: Location & Accessibility (0-100) — includes real commute minutes!
+    const mins = Number(u.commuteMin) || 30;
+    const timeScore = Math.max(15, Math.min(100, 100 - Math.max(0, mins - 15) * 1.6));
+    const tKm = Number(u.transitKm);
+    const transitScore = isFinite(tKm) ? Math.max(20, Math.min(100, 100 - Math.max(0, tKm - 0.3) * 18)) : 60;
+    const cScore = ((Number(u.commuteScore) || 3) / 5) * 100;
+    const aScore = ((Number(u.accessScore) || 3) / 5) * 100;
+    const amScore = ((Number(u.amenityScore) || 3) / 5) * 100;
+    const snScore = ((Number(u.safetyNight) || 3) / 5) * 100;
+    const grScore = ((Number(u.growthScore) || 3) / 5) * 100;
+    const locationScore = Math.round(
+      timeScore * 0.22 + transitScore * 0.14 + cScore * 0.16 +
+      aScore * 0.14 + amScore * 0.14 + snScore * 0.10 + grScore * 0.10
+    );
+
+    // Pillar 3: Parking (0-100)
+    const pctScore = Math.max(10, Math.min(100, ((Number(u.parkingPct) || 0) / 60) * 100));
+    const cmMap = { yes: 100, limited: 55, no: 10 };
+    const mdMap = { ok: 100, check: 60, bad: 10 };
+    const nightScore = ((Number(u.nightCrowd) || 3) / 5) * 100;
+    const parkingScore = Math.round(
+      pctScore * 0.30 + (cmMap[u.carMoto] || 50) * 0.30 + (mdMap[u.multiDay] || 50) * 0.20 + nightScore * 0.20
+    );
+
+    // Pillar 4: Unit & Building Condition (0-100)
+    const physDone = PHYSICAL_ITEMS.filter(item => u.physical && u.physical[item.id]).length;
+    const dirScore = ((Number(u.direction) || 3) / 5) * 100;
+    const viewScore = ((Number(u.viewScore) || 3) / 5) * 100;
+    const conditionScore = Math.round((physDone / PHYSICAL_ITEMS.length) * 100 * 0.65 + dirScore * 0.20 + viewScore * 0.15);
+
+    // Pillar 5: Legal & Juristic Safety (0-100)
+    const docDone = DOC_ITEMS.filter(item => u.docs && u.docs[item.id]).length;
+    const docMissing = DOC_ITEMS.filter(item => !(u.docs && u.docs[item.id])).map(i => i.title);
+    const safetyScore = Math.round((docDone / DOC_ITEMS.length) * 100);
+
+    const w = state.weights;
+    const wSum = (w.finance + w.location + w.parking + w.condition + w.safety) || 1;
+    const totalScore = Math.round(
+      (financeScore * w.finance + locationScore * w.location + parkingScore * w.parking +
+       conditionScore * w.condition + safetyScore * w.safety) / wSum
+    );
+
+    // Auto Pros & Cons
+    const pros = [];
+    const cons = [];
+    if (u.marketSqm > 0 && pricePerSqm < u.marketSqm * 0.96) pros.push('ราคาต่ำกว่าตลาด ' + (((u.marketSqm - pricePerSqm) / u.marketSqm) * 100).toFixed(1) + '%');
+    if (u.marketSqm > 0 && pricePerSqm > u.marketSqm * 1.04) cons.push('ราคาสูงกว่าตลาด ' + (((pricePerSqm - u.marketSqm) / u.marketSqm) * 100).toFixed(1) + '%');
+    if (netYield >= 4.5) pros.push('Net Yield แข็งแรง (' + netYield.toFixed(2) + '%)');
+    if (locationScore >= 78) pros.push('ทำเลและการเดินทางโดดเด่น (' + locationScore + ' คะแนน)');
+    if (locationScore < 58) cons.push('ทำเล/เวลาเดินทางเป็นจุดอ่อน');
+    if (u.carMoto === 'yes' && u.parkingPct >= 45) pros.push('ที่จอดรถ+มอไซค์ดี (' + u.parkingPct + '%)');
+    if (u.carMoto !== 'yes' || u.parkingPct < 40) cons.push('ที่จอดรถมีข้อจำกัด (' + u.parkingPct + '%)');
+    if (feeRate > 48) cons.push('ค่าส่วนกลางค่อนข้างสูง (' + feeRate + ' บ./ตร.ม.)');
+    if (u.direction >= 4) pros.push('ทิศดี ไม่ร้อนบ่าย');
+    if (u.direction <= 2) cons.push('ทิศรับแดดบ่าย');
+    if (u.safetyNight <= 2) cons.push('รอบโครงการเปลี่ยวช่วงค่ำ');
+    if (u.physical && !u.physical.noFlood) cons.push('ยังไม่ยืนยันประวัติน้ำท่วมซอย');
+    if (pros.length === 0) pros.push('ยังไม่มีจุดเด่นชัดเจน รอเก็บข้อมูลเพิ่ม');
+    if (cons.length === 0) cons.push('ยังไม่พบจุดอ่อนสำคัญ');
+
+    return {
+      pricePerSqm, monthlyFee, mortgage, trueMonthlyCost, netYield, monthlyCashflow, dealbreakers,
+      financeScore, locationScore, parkingScore, conditionScore, safetyScore, totalScore,
+      docDone, docTotal: DOC_ITEMS.length, docMissing,
+      physDone, physTotal: PHYSICAL_ITEMS.length,
+      pros: pros.slice(0, 3), cons: cons.slice(0, 3),
+      readyToDeposit: docDone === DOC_ITEMS.length && dealbreakers.length === 0
+    };
+  }
+
+  function makeRingSvg(score, isDanger) {
+    const r = 27, c = 2 * Math.PI * r;
+    const offset = c - (Math.max(0, Math.min(100, score)) / 100) * c;
+    const stroke = isDanger ? '#A12B2B' : '#1D4D42';
+    return `
+      <div class="ring-wrap">
+        <svg width="66" height="66" viewBox="0 0 66 66" style="transform:rotate(-90deg);">
+          <circle cx="33" cy="33" r="${r}" fill="none" stroke="#EFECE6" stroke-width="6"/>
+          <circle cx="33" cy="33" r="${r}" fill="none" stroke="${stroke}" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
+        </svg>
+        <div class="ring-label">
+          <span class="ring-num num" style="color:${stroke};">${score}</span>
+          <span class="ring-sub">/ 100</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRadar(ranked) {
+    const topUnits = ranked.slice(0, 3);
+    const colors = [
+      { stroke: '#1D4D42', fill: 'rgba(29, 77, 66, 0.22)' },
+      { stroke: '#B55436', fill: 'rgba(181, 84, 54, 0.16)' },
+      { stroke: '#3E5C76', fill: 'rgba(62, 92, 118, 0.16)' }
+    ];
+    const labels = ['การเงิน/Yield', 'ทำเล/เดินทาง', 'ที่จอดรถ', 'สภาพห้อง', 'สัญญา/นิติฯ'];
+    const cx = 160, cy = 148, maxR = 98, size = 320;
+    const angles = labels.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / labels.length);
+
+    function pt(angle, val) {
+      const r = (Math.max(0, Math.min(100, val)) / 100) * maxR;
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    }
+
+    let gridSvg = '';
+    [25, 50, 75, 100].forEach(lvl => {
+      const pts = angles.map(a => pt(a, lvl).join(',')).join(' ');
+      gridSvg += `<polygon points="${pts}" fill="none" stroke="#E2DDD3" stroke-width="1"/>`;
+    });
+    angles.forEach(a => {
+      const [x, y] = pt(a, 100);
+      gridSvg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2DDD3" stroke-width="1"/>`;
+    });
+    const labelSvg = labels.map((lbl, i) => {
+      const [x, y] = pt(angles[i], 119);
+      return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" fill="#4A4741" font-family="IBM Plex Sans Thai, sans-serif">${lbl}</text>`;
+    }).join('');
+
+    const polys = topUnits.map((item, idx) => {
+      const vals = [item.e.financeScore, item.e.locationScore, item.e.parkingScore, item.e.conditionScore, item.e.safetyScore];
+      const pts = vals.map((v, i) => pt(angles[i], v).join(',')).join(' ');
+      const col = colors[idx];
+      return `<polygon points="${pts}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="2"/>`;
+    }).join('');
+
+    document.getElementById('radarContainer').innerHTML = `
+      <svg width="${size}" height="296" viewBox="0 0 ${size} 296" style="max-width:100%; height:auto;">
+        ${gridSvg}${polys}${labelSvg}
+      </svg>
+    `;
+
+    document.getElementById('radarLegend').innerHTML = topUnits.map((item, idx) => `
+      <div class="legend-item">
+        <div style="display:flex; align-items:center; min-width:0;">
+          <span class="legend-swatch" style="background:${colors[idx].stroke};"></span>
+          <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.u.name)}</span>
+        </div>
+        <strong class="num" style="margin-left:10px; color:${colors[idx].stroke};">${item.e.totalScore}/100</strong>
+      </div>
+    `).join('') + (topUnits.length === 0 ? '<div class="field-hint">ยังไม่มีห้องสำหรับแสดงแผนภูมิ</div>' : '');
+  }
+
+  function getSelectedUnit() {
+    let u = state.units.find(x => x.id === state.selectedUnitId);
+    if (!u && state.units.length > 0) {
+      u = state.units[0];
+      state.selectedUnitId = u.id;
+    }
+    return u;
+  }
+
+  /* ================= RENDER MODE 1: FILTER ================= */
+  function renderRuleTags() {
+    document.getElementById('ruleSummaryTags').innerHTML = `
+      <span class="rule-tag num">งบ ≤ ${fmtNum(state.rules.maxPrice)}</span>
+      <span class="rule-tag num">ส่วนกลาง ≤ ${state.rules.maxFee}</span>
+      <span class="rule-tag num">ที่จอด ≥ ${state.rules.minParking}%</span>
+      <span class="rule-tag num">ดอกเบี้ย ${state.rules.interest}%</span>
+    `;
+  }
+
+  function renderFilter() {
+    document.getElementById('tabCountFilter').textContent = state.units.length;
+    document.getElementById('ruleMaxPrice').value = state.rules.maxPrice;
+    document.getElementById('ruleMaxFee').value = state.rules.maxFee;
+    document.getElementById('ruleMinParking').value = state.rules.minParking;
+    document.getElementById('ruleInterest').value = state.rules.interest;
+    document.getElementById('ruleYears').value = state.rules.years;
+    document.getElementById('ruleRequireCarMoto').value = state.rules.requireCarMoto;
+    renderRuleTags();
+
+    const evals = state.units.map(u => ({ u, e: evaluateUnit(u) })).sort((a, b) => b.e.totalScore - a.e.totalScore);
+    const passed = evals.filter(x => x.e.dealbreakers.length === 0).length;
+    const ready = evals.filter(x => x.e.readyToDeposit).length;
+    const top = evals[0];
+
+    document.getElementById('filterKpis').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">ห้องที่กำลังเทียบ</div>
+        <div class="kpi-val num">${evals.length} ห้อง</div>
+        <div class="kpi-sub">วิเคราะห์ครบ 5 มิติ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ผ่านเกณฑ์คัดกรอง</div>
+        <div class="kpi-val num">${passed} / ${evals.length}</div>
+        <div class="kpi-sub">ไม่ติด Dealbreaker</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">พร้อมวางมัดจำ</div>
+        <div class="kpi-val num">${ready} ห้อง</div>
+        <div class="kpi-sub">เอกสารครบ 100%</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label">คะแนนสูงสุดตอนนี้</div>
+        <div class="kpi-val num">${top ? top.e.totalScore + '/100' : '-'}</div>
+        <div class="kpi-sub">${top ? escapeHtml(top.u.name) : 'ยังไม่มีข้อมูล'}</div>
+      </div>
+    `;
+
+    const tbody = document.getElementById('filterTableBody');
+    const mobileList = document.getElementById('mobileUnitList');
+
+    if (evals.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:28px; color:var(--ink-3);">ยังไม่มีห้อง กดปุ่ม "+ เพิ่มห้อง" ด้านบนเพื่อเริ่มต้น</td></tr>';
+      mobileList.innerHTML = '<div class="panel" style="text-align:center; color:var(--ink-3);">ยังไม่มีห้อง กดปุ่ม "+ เพิ่มห้อง" ด้านบนเพื่อเริ่มต้น</div>';
+      return;
+    }
+
+    tbody.innerHTML = evals.map(({ u, e }) => {
+      const isBad = e.dealbreakers.length > 0;
+      const cmLabel = u.carMoto === 'yes' ? 'ได้ครบ' : (u.carMoto === 'limited' ? 'มีเงื่อนไข' : 'ไม่ได้');
+      let statusBadge = `<span class="badge badge-ok">ผ่านเกณฑ์</span>`;
+      if (isBad) statusBadge = `<span class="badge badge-danger">ตกเกณฑ์ (${e.dealbreakers.length})</span>`;
+      else if (!e.readyToDeposit) statusBadge = `<span class="badge badge-warn">รอเอกสาร ${e.docDone}/${e.docTotal}</span>`;
+
+      return `
+        <tr class="${isBad ? 'row-dealbreaker' : ''}">
+          <td>
+            <div style="font-weight:600; color:var(--ink);">${escapeHtml(u.name)}</div>
+            <div style="font-size:11px; color:var(--ink-3); margin-top:2px;">
+              ${u.type === 'resale' ? 'มือสอง' : 'มือหนึ่ง'} · ${escapeHtml(u.zone || '-')} · ${fmtNum(u.price)} บาท · ${fmtNum(u.size, 2)} ตร.ม.
+            </div>
+            ${isBad ? `<div style="font-size:11px; color:var(--danger); margin-top:3px;">ติดเงื่อนไข: ${escapeHtml(e.dealbreakers.join(', '))}</div>` : ''}
+          </td>
+          <td>${statusBadge}</td>
+          <td class="td-right num">${fmtNum(e.pricePerSqm)}</td>
+          <td class="td-right num">
+            <div style="font-weight:600;">${fmtNum(e.trueMonthlyCost)}</div>
+            <div style="font-size:10.5px; color:var(--ink-3);">ส่วนกลาง ${fmtNum(e.monthlyFee)}</div>
+          </td>
+          <td class="td-right num" style="font-weight:600; color:${e.netYield >= 4.5 ? 'var(--accent)' : 'var(--ink)'};">${e.netYield.toFixed(2)}%</td>
+          <td class="td-right num">
+            <div style="font-weight:600; color:var(--slate);">${e.locationScore}/100</div>
+            <div style="font-size:10.5px; color:var(--ink-3);">${fmtNum(u.commuteMin)} น. · ${u.transitKm ?? '-'} กม.</div>
+          </td>
+          <td class="td-right num">
+            <div>${fmtNum(u.parkingPct)}%</div>
+            <div style="font-size:10.5px; color:var(--ink-3);">${cmLabel}</div>
+          </td>
+          <td class="td-right num"><span style="font-weight:700; font-size:15px; color:${isBad ? 'var(--danger)' : 'var(--accent)'};">${e.totalScore}</span></td>
+          <td class="td-right"><button class="btn btn-sm" type="button" data-open-unit="${u.id}">แก้ไข / ตรวจ</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    mobileList.innerHTML = evals.map(({ u, e }) => {
+      const isBad = e.dealbreakers.length > 0;
+      const cmLabel = u.carMoto === 'yes' ? 'ได้ครบ' : (u.carMoto === 'limited' ? 'มีเงื่อนไข' : 'ไม่ได้');
+      let statusBadge = `<span class="badge badge-ok">ผ่านเกณฑ์</span>`;
+      if (isBad) statusBadge = `<span class="badge badge-danger">ตกเกณฑ์ (${e.dealbreakers.length})</span>`;
+      else if (!e.readyToDeposit) statusBadge = `<span class="badge badge-warn">รอเอกสาร ${e.docDone}/${e.docTotal}</span>`;
+
+      return `
+        <div class="m-unit-card ${isBad ? 'bad' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <div style="font-weight:700; font-size:14.5px;">${escapeHtml(u.name)}</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:2px;">${u.type === 'resale' ? 'มือสอง' : 'มือหนึ่ง'} · ${fmtNum(u.price)} บาท · ${fmtNum(u.size, 2)} ตร.ม.</div>
+              <div style="margin-top:6px;">${statusBadge}</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div class="num" style="font-size:24px; font-weight:700; line-height:1; color:${isBad ? 'var(--danger)' : 'var(--accent)'};">${e.totalScore}</div>
+              <div style="font-size:10px; color:var(--ink-3);">/ 100 คะแนน</div>
+            </div>
+          </div>
+          <div class="m-unit-metrics">
+            <div><div class="kpi-label">ผ่อน+ส่วนกลาง</div><div class="num" style="font-weight:600; font-size:12.5px;">${fmtNum(e.trueMonthlyCost)}</div></div>
+            <div><div class="kpi-label">Net Yield</div><div class="num" style="font-weight:600; font-size:12.5px;">${e.netYield.toFixed(2)}%</div></div>
+            <div><div class="kpi-label">คะแนนทำเล</div><div class="num" style="font-weight:600; font-size:12.5px; color:var(--slate);">${e.locationScore}/100</div></div>
+            <div><div class="kpi-label">ที่จอดรถ</div><div class="num" style="font-weight:600; font-size:12.5px;">${fmtNum(u.parkingPct)}% (${cmLabel})</div></div>
+          </div>
+          ${isBad ? `<div style="font-size:11.5px; color:var(--danger);">ติดเงื่อนไข: ${escapeHtml(e.dealbreakers.join(', '))}</div>` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="num" style="font-size:11.5px; color:var(--ink-3);">${fmtNum(e.pricePerSqm)} บ./ตร.ม. · ${fmtNum(u.commuteMin)} น.</span>
+            <button class="btn btn-sm btn-primary" type="button" data-open-unit="${u.id}">แก้ไข / ตรวจ</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.querySelectorAll('[data-open-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedUnitId = btn.getAttribute('data-open-unit');
+        saveState();
+        switchMode('inspect');
+      });
+    });
+  }
+
+  /* ================= RENDER MODE 2: INSPECT ================= */
+  function updateLiveSummary(u) {
+    const e = evaluateUnit(u);
+    const marketDiff = u.marketSqm > 0 ? ((u.marketSqm - e.pricePerSqm) / u.marketSqm) * 100 : 0;
+    document.getElementById('unitLiveCalc').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">ราคาต่อ ตร.ม.</div>
+        <div class="kpi-val num">${fmtNum(e.pricePerSqm)}</div>
+        <div class="kpi-sub">${u.marketSqm > 0 ? (marketDiff >= 0 ? 'ถูกกว่าตลาด ' + marketDiff.toFixed(1) + '%' : 'แพงกว่าตลาด ' + Math.abs(marketDiff).toFixed(1) + '%') : 'ไม่ระบุราคาตลาด'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ผ่อนจริงรวมส่วนกลาง</div>
+        <div class="kpi-val num">${fmtNum(e.trueMonthlyCost)}</div>
+        <div class="kpi-sub">ปล่อยเช่า ${e.monthlyCashflow >= 0 ? '+' : ''}${fmtNum(e.monthlyCashflow)} บ./ด.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">คะแนนทำเล / เดินทาง</div>
+        <div class="kpi-val num" style="color:var(--slate);">${e.locationScore}/100</div>
+        <div class="kpi-sub">${fmtNum(u.commuteMin)} น. · ห่างระบบราง ${u.transitKm ?? '-'} กม.</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label">คะแนนรวม 5 มิติ</div>
+        <div class="kpi-val num">${e.totalScore}/100</div>
+        <div class="kpi-sub">เอกสาร ${e.docDone}/${e.docTotal} · สภาพ ${e.physDone}/${e.physTotal}</div>
+      </div>
+    `;
+    document.getElementById('locBadge').textContent = 'คะแนนทำเล ' + e.locationScore + '/100';
+    document.getElementById('parkBadge').textContent = 'คะแนน ' + e.parkingScore + '/100';
+    document.getElementById('stickyUnitName').textContent = u.name || 'ห้องนี้';
+  }
+
+  function renderInspect() {
+    document.getElementById('tabCountFilter').textContent = state.units.length;
+    const strip = document.getElementById('unitStrip');
+    strip.innerHTML = state.units.map(u => {
+      const e = evaluateUnit(u);
+      const dotClass = e.dealbreakers.length > 0 ? 'danger' : (e.readyToDeposit ? '' : 'warn');
+      return `
+        <button type="button" class="unit-pill ${u.id === state.selectedUnitId ? 'active' : ''}" data-select-unit="${u.id}">
+          <span class="dot-status ${dotClass}"></span>
+          <span>${escapeHtml(u.name.length > 26 ? u.name.slice(0, 26) + '...' : u.name)}</span>
+        </button>
+      `;
+    }).join('');
+
+    strip.querySelectorAll('[data-select-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedUnitId = btn.getAttribute('data-select-unit');
+        saveState();
+        renderInspect();
+      });
+    });
+
+    const u = getSelectedUnit();
+    if (!u) return;
+    const e = evaluateUnit(u);
+
+    const alertEl = document.getElementById('inspectAlert');
+    if (e.dealbreakers.length > 0) {
+      alertEl.innerHTML = `<div class="alert-box" style="margin-bottom:14px;">${ALERT_SVG}<div><strong>ติด Dealbreaker (ยังไม่แนะนำให้ไปต่อ):</strong> ${escapeHtml(e.dealbreakers.join(' · '))}</div></div>`;
+    } else if (!e.readyToDeposit) {
+      alertEl.innerHTML = `<div class="alert-box warn" style="margin-bottom:14px;">${ALERT_SVG}<div><strong>ยังไม่พร้อมวางมัดจำ:</strong> ตรวจเอกสารและเงื่อนไขสัญญาผ่านแล้ว ${e.docDone}/${e.docTotal} ข้อ กรุณาเก็บเอกสารที่เหลือให้ครบก่อนจ่ายเงิน</div></div>`;
+    } else {
+      alertEl.innerHTML = `<div class="alert-box ok" style="margin-bottom:14px;">${OK_SVG}<div><strong>ผ่านด่านตรวจครบทุกข้อ:</strong> ไม่ติดเงื่อนไขตัดทิ้ง และตรวจเอกสาร/สัญญาครบ ${e.docDone}/${e.docTotal} รายการแล้ว</div></div>`;
+    }
+
+    const mapFields = {
+      uType: 'type', uName: 'name', uZone: 'zone', uPrice: 'price', uSize: 'size',
+      uFee: 'fee', uExtraParkingCost: 'extraParkingCost', uMarketSqm: 'marketSqm',
+      uRent: 'rent', uLiquidity: 'liquidity',
+      uCommuteMin: 'commuteMin', uTransitKm: 'transitKm', uCommuteScore: 'commuteScore',
+      uAccessScore: 'accessScore', uAmenityScore: 'amenityScore', uSafetyNight: 'safetyNight',
+      uGrowthScore: 'growthScore', uLocationNote: 'locationNote',
+      uParkingPct: 'parkingPct', uCarMoto: 'carMoto', uMultiDay: 'multiDay', uNightCrowd: 'nightCrowd',
+      uDirection: 'direction', uViewScore: 'viewScore', uFactNote: 'factNote', uFeelNote: 'feelNote'
+    };
+    Object.entries(mapFields).forEach(([elId, prop]) => {
+      const el = document.getElementById(elId);
+      if (el) el.value = u[prop] ?? '';
+    });
+
+    updateLiveSummary(u);
+
+    document.getElementById('physBadge').textContent = e.physDone + '/' + e.physTotal;
+    document.getElementById('physBar').style.width = ((e.physDone / e.physTotal) * 100) + '%';
+    const docBadge = document.getElementById('docBadge');
+    docBadge.textContent = e.docDone + '/' + e.docTotal;
+    docBadge.className = 'badge num ' + (e.docDone === e.docTotal ? 'badge-ok' : 'badge-warn');
+    const docBar = document.getElementById('docBar');
+    docBar.style.width = ((e.docDone / e.docTotal) * 100) + '%';
+    docBar.className = 'progress-fill ' + (e.docDone === e.docTotal ? '' : 'warn');
+
+    document.getElementById('physicalChecklist').innerHTML = PHYSICAL_ITEMS.map(item => {
+      const checked = !!(u.physical && u.physical[item.id]);
+      return `
+        <label class="check-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" data-check-group="physical" data-check-id="${item.id}" ${checked ? 'checked' : ''}>
+          <span class="check-box-ui">${CHECK_SVG}</span>
+          <span><span class="check-title" style="display:block;">${item.title}</span><span class="check-note" style="display:block;">${item.note}</span></span>
+        </label>
+      `;
+    }).join('');
+
+    document.getElementById('docChecklist').innerHTML = DOC_ITEMS.map(item => {
+      const checked = !!(u.docs && u.docs[item.id]);
+      return `
+        <label class="check-item ${checked ? 'checked' : 'is-flag'}">
+          <input type="checkbox" data-check-group="docs" data-check-id="${item.id}" ${checked ? 'checked' : ''}>
+          <span class="check-box-ui">${CHECK_SVG}</span>
+          <span><span class="check-title" style="display:block;">${item.title}</span><span class="check-note" style="display:block;">${item.note}</span></span>
+        </label>
+      `;
+    }).join('');
+
+    document.querySelectorAll('[data-check-group]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const grp = cb.getAttribute('data-check-group');
+        const id = cb.getAttribute('data-check-id');
+        if (!u[grp]) u[grp] = {};
+        u[grp][id] = cb.checked;
+        saveState();
+        renderInspect();
+      });
+    });
+  }
+
+  /* ================= RENDER MODE 3: SHOWDOWN ================= */
+  function renderShowdown() {
+    document.getElementById('tabCountFilter').textContent = state.units.length;
+    const w = state.weights;
+    document.getElementById('wFinance').value = w.finance;
+    document.getElementById('wLocation').value = w.location;
+    document.getElementById('wParking').value = w.parking;
+    document.getElementById('wCondition').value = w.condition;
+    document.getElementById('wSafety').value = w.safety;
+    document.getElementById('wFinanceVal').textContent = w.finance + '%';
+    document.getElementById('wLocationVal').textContent = w.location + '%';
+    document.getElementById('wParkingVal').textContent = w.parking + '%';
+    document.getElementById('wConditionVal').textContent = w.condition + '%';
+    document.getElementById('wSafetyVal').textContent = w.safety + '%';
+    document.getElementById('weightTotal').textContent = w.finance + w.location + w.parking + w.condition + w.safety;
+
+    const ranked = state.units.map(u => ({ u, e: evaluateUnit(u) })).sort((a, b) => b.e.totalScore - a.e.totalScore);
+    renderRadar(ranked);
+
+    const grid = document.getElementById('showdownGrid');
+    if (ranked.length === 0) {
+      grid.innerHTML = '<div class="panel">ยังไม่มีข้อมูลห้องสำหรับเปรียบเทียบ</div>';
+      return;
+    }
+
+    grid.innerHTML = ranked.map(({ u, e }, idx) => {
+      const isWinner = idx === 0 && e.dealbreakers.length === 0;
+      const isDanger = e.dealbreakers.length > 0;
+      return `
+        <div class="showdown-card ${isWinner ? 'winner' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div style="min-width:0;">
+              <div style="margin-bottom:5px; display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+                <span class="badge ${isWinner ? 'badge-ok' : 'badge-neutral'}">อันดับ ${idx + 1}${isWinner ? ' · ตัวเลือกอันดับหนึ่ง' : ''}</span>
+                ${isDanger ? '<span class="badge badge-danger">ตกเกณฑ์</span>' : ''}
+              </div>
+              <div style="font-size:16px; font-weight:700; color:var(--ink);">${escapeHtml(u.name)}</div>
+              <div style="font-size:12px; color:var(--ink-3); margin-top:2px;">
+                ${escapeHtml(u.zone || '-')} · ${fmtNum(u.price)} บาท · ${fmtNum(u.size, 2)} ตร.ม.
+              </div>
+            </div>
+            ${makeRingSvg(e.totalScore, isDanger)}
+          </div>
+
+          <div class="metric-grid-2">
+            <div>
+              <div class="kpi-label">ผ่อน + ส่วนกลาง/เดือน</div>
+              <div class="num" style="font-weight:700; font-size:14px;">${fmtNum(e.trueMonthlyCost)} บาท</div>
+            </div>
+            <div>
+              <div class="kpi-label">Net Yield / กระแสเงินสดเช่า</div>
+              <div class="num" style="font-weight:700; font-size:14px; color:var(--accent);">${e.netYield.toFixed(2)}% (${e.monthlyCashflow >= 0 ? '+' : ''}${fmtNum(e.monthlyCashflow)})</div>
+            </div>
+            <div>
+              <div class="kpi-label">เดินทาง / ระยะรถไฟฟ้า</div>
+              <div class="num" style="font-weight:600; font-size:13px;">${fmtNum(u.commuteMin)} น. · ${u.transitKm ?? '-'} กม.</div>
+            </div>
+            <div>
+              <div class="kpi-label">ที่จอดรถ</div>
+              <div class="num" style="font-weight:600; font-size:13px;">${fmtNum(u.parkingPct)}% (${u.carMoto === 'yes' ? 'รถ+มอไซค์' : u.carMoto === 'limited' ? 'มีเงื่อนไข' : 'ไม่ได้'})</div>
+            </div>
+          </div>
+
+          <div class="score-bar-wrap">
+            <div class="score-bar-row"><span>การเงิน/Yield</span><div class="bar-track"><div class="bar-fill" style="width:${e.financeScore}%"></div></div><span class="td-right num" style="font-weight:600;">${e.financeScore}</span></div>
+            <div class="score-bar-row"><span>ทำเล/เดินทาง</span><div class="bar-track"><div class="bar-fill slate" style="width:${e.locationScore}%"></div></div><span class="td-right num" style="font-weight:600;">${e.locationScore}</span></div>
+            <div class="score-bar-row"><span>ที่จอดรถ</span><div class="bar-track"><div class="bar-fill terra" style="width:${e.parkingScore}%"></div></div><span class="td-right num" style="font-weight:600;">${e.parkingScore}</span></div>
+            <div class="score-bar-row"><span>สภาพห้อง/ตึก</span><div class="bar-track"><div class="bar-fill muted" style="width:${e.conditionScore}%"></div></div><span class="td-right num" style="font-weight:600;">${e.conditionScore}</span></div>
+            <div class="score-bar-row"><span>สัญญา/นิติฯ</span><div class="bar-track"><div class="bar-fill muted" style="width:${e.safetyScore}%"></div></div><span class="td-right num" style="font-weight:600;">${e.safetyScore}</span></div>
+          </div>
+
+          <div class="pros-cons-box">
+            <div class="pc-col">
+              <strong style="color:var(--accent);">จุดเด่น</strong>
+              <ul>${e.pros.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+            </div>
+            <div class="pc-col">
+              <strong style="color:var(--terra);">ข้อควรระวัง</strong>
+              <ul>${e.cons.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+            </div>
+          </div>
+
+          ${isDanger ? `<div class="alert-box">${ALERT_SVG}<div><strong>ติดเงื่อนไขตัดทิ้ง:</strong> ${escapeHtml(e.dealbreakers.join(', '))}</div></div>` : ''}
+
+          ${e.docMissing.length > 0 ? `
+            <div class="alert-box warn">
+              ${ALERT_SVG}
+              <div>
+                <strong>ต้องเคลียร์ก่อนวางมัดจำ (${e.docMissing.length} ข้อ):</strong>
+                <ul style="margin:4px 0 0 16px; padding:0; font-size:11.5px;">${e.docMissing.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+              </div>
+            </div>
+          ` : `<div class="alert-box ok">${OK_SVG}<div><strong>เอกสารและด่านสกัดครบทุกข้อ พร้อมตัดสินใจ</strong></div></div>`}
+
+          ${u.locationNote ? `<div style="font-size:11.5px; color:var(--slate);"><strong>ทำเล:</strong> ${escapeHtml(u.locationNote)}</div>` : ''}
+          ${u.factNote ? `<div style="font-size:11.5px; color:var(--ink-2);"><strong>โน้ตหน้างาน:</strong> ${escapeHtml(u.factNote)}</div>` : ''}
+
+          <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;" class="no-print">
+            <button class="btn btn-sm" type="button" data-edit-unit="${u.id}">แก้ไขข้อมูลห้องนี้</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-edit-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedUnitId = btn.getAttribute('data-edit-unit');
+        saveState();
+        switchMode('inspect');
+      });
+    });
+  }
+
+  /* ================= MODE SWITCH ================= */
+  function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-mode') === mode));
+    document.getElementById('mode-filter').classList.toggle('hidden', mode !== 'filter');
+    document.getElementById('mode-inspect').classList.toggle('hidden', mode !== 'inspect');
+    document.getElementById('mode-showdown').classList.toggle('hidden', mode !== 'showdown');
+    if (mode === 'filter') renderFilter();
+    if (mode === 'inspect') renderInspect();
+    if (mode === 'showdown') renderShowdown();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================= EVENT LISTENERS ================= */
+  document.querySelectorAll('.mode-tab').forEach(tab => tab.addEventListener('click', () => switchMode(tab.getAttribute('data-mode'))));
+
+  document.getElementById('btnToggleRules').addEventListener('click', () => {
+    const body = document.getElementById('ruleGridBody');
+    const btn = document.getElementById('btnToggleRules');
+    const chev = document.getElementById('ruleChevron');
+    const isHidden = body.classList.toggle('hidden');
+    btn.classList.toggle('open', !isHidden);
+    chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+  });
+
+  ['ruleMaxPrice', 'ruleMaxFee', 'ruleMinParking', 'ruleInterest', 'ruleYears', 'ruleRequireCarMoto'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      state.rules.maxPrice = Number(document.getElementById('ruleMaxPrice').value) || 0;
+      state.rules.maxFee = Number(document.getElementById('ruleMaxFee').value) || 0;
+      state.rules.minParking = Number(document.getElementById('ruleMinParking').value) || 0;
+      state.rules.interest = Number(document.getElementById('ruleInterest').value) || 0;
+      state.rules.years = Number(document.getElementById('ruleYears').value) || 30;
+      state.rules.requireCarMoto = document.getElementById('ruleRequireCarMoto').value;
+      saveState();
+      renderFilter();
+    });
+  });
+
+  const inspectBindings = [
+    ['uType', 'type', 'str'], ['uName', 'name', 'str'], ['uZone', 'zone', 'str'],
+    ['uPrice', 'price', 'num'], ['uSize', 'size', 'num'], ['uFee', 'fee', 'num'],
+    ['uExtraParkingCost', 'extraParkingCost', 'num'], ['uMarketSqm', 'marketSqm', 'num'],
+    ['uRent', 'rent', 'num'], ['uLiquidity', 'liquidity', 'num'],
+    ['uCommuteMin', 'commuteMin', 'num'], ['uTransitKm', 'transitKm', 'num'], ['uCommuteScore', 'commuteScore', 'num'],
+    ['uAccessScore', 'accessScore', 'num'], ['uAmenityScore', 'amenityScore', 'num'], ['uSafetyNight', 'safetyNight', 'num'],
+    ['uGrowthScore', 'growthScore', 'num'], ['uLocationNote', 'locationNote', 'str'],
+    ['uParkingPct', 'parkingPct', 'num'], ['uCarMoto', 'carMoto', 'str'], ['uMultiDay', 'multiDay', 'str'],
+    ['uNightCrowd', 'nightCrowd', 'num'], ['uDirection', 'direction', 'num'], ['uViewScore', 'viewScore', 'num'],
+    ['uFactNote', 'factNote', 'str'], ['uFeelNote', 'feelNote', 'str']
+  ];
+  inspectBindings.forEach(([id, prop, kind]) => {
+    document.getElementById(id).addEventListener('input', (ev) => {
+      const u = getSelectedUnit();
+      if (!u) return;
+      u[prop] = kind === 'num' ? (Number(ev.target.value) || 0) : ev.target.value;
+      saveState();
+      updateLiveSummary(u);
+    });
+  });
+
+  ['wFinance', 'wLocation', 'wParking', 'wCondition', 'wSafety'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      state.weights.finance = Number(document.getElementById('wFinance').value) || 0;
+      state.weights.location = Number(document.getElementById('wLocation').value) || 0;
+      state.weights.parking = Number(document.getElementById('wParking').value) || 0;
+      state.weights.condition = Number(document.getElementById('wCondition').value) || 0;
+      state.weights.safety = Number(document.getElementById('wSafety').value) || 0;
+      saveState();
+      renderShowdown();
+    });
+  });
+
+  document.getElementById('btnNormalizeWeights').addEventListener('click', () => {
+    state.weights = defaultWeights();
+    saveState();
+    renderShowdown();
+    showToast('รีเซ็ตสัดส่วนมาตรฐาน 5 มิติแล้ว');
+  });
+
+  document.getElementById('btnAddUnit').addEventListener('click', () => {
+    const id = 'u_' + Date.now();
+    state.units.push({
+      id, type: 'resale', name: 'ห้องใหม่ #' + (state.units.length + 1), zone: '',
+      price: 1600000, size: 28, fee: 40, extraParkingCost: 0, marketSqm: 58000, rent: 7500, liquidity: 3,
+      commuteMin: 30, transitKm: 1.5, commuteScore: 3, accessScore: 3, amenityScore: 3, safetyNight: 3, growthScore: 3, locationNote: '',
+      parkingPct: 45, carMoto: 'yes', multiDay: 'check', nightCrowd: 3, direction: 4, viewScore: 3,
+      physical: {}, docs: {}, factNote: '', feelNote: ''
+    });
+    state.selectedUnitId = id;
+    saveState();
+    switchMode('inspect');
+    showToast('เพิ่มห้องใหม่แล้ว');
+  });
+
+  document.getElementById('btnUpdateUnitBottom').addEventListener('click', () => {
+    const u = getSelectedUnit();
+    if (!u) return;
+    saveState();
+    renderInspect();
+    showToast('อัปเดตข้อมูล "' + (u.name || 'ห้องนี้') + '" เรียบร้อย');
+  });
+
+  document.getElementById('btnDeleteUnit').addEventListener('click', () => {
+    const u = getSelectedUnit();
+    if (!u) return;
+    if (state.units.length <= 1) { showToast('ต้องมีอย่างน้อย 1 ห้องในรายการ'); return; }
+    state.units = state.units.filter(x => x.id !== u.id);
+    state.selectedUnitId = state.units[0].id;
+    saveState();
+    renderInspect();
+    showToast('ลบห้องเรียบร้อยแล้ว');
+  });
+
+  document.getElementById('btnResetSample').addEventListener('click', () => {
+    state = createSampleState();
+    saveState();
+    renderFilter();
+    showToast('คืนค่าข้อมูลตัวอย่างแล้ว');
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `condo-companion-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('ดาวน์โหลดไฟล์สำรอง JSON แล้ว');
+  });
+
+  document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.units)) throw new Error('bad format');
+        state = migrateState(parsed);
+        if (!state.selectedUnitId && state.units.length > 0) state.selectedUnitId = state.units[0].id;
+        saveState();
+        switchMode(currentMode);
+        showToast('นำเข้าข้อมูลสำเร็จ (' + state.units.length + ' ห้อง)');
+      } catch (err) {
+        showToast('ไฟล์ JSON ไม่ถูกต้อง');
+      }
+      ev.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  renderFilter();
+})();
+</script>
+</body>
+</html>
