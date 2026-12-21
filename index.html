@@ -849,6 +849,44 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.3);
   }
 
+  /* ===== Fullscreen Map & Google Maps Link ===== */
+  .map-box.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    border-radius: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+  .map-box.is-fullscreen .map-canvas,
+  .map-box.is-fullscreen .map-canvas.overview {
+    flex: 1;
+    height: auto !important;
+  }
+  body.map-fs-open {
+    overflow: hidden;
+  }
+  .gmap-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #C5D5E2;
+    background: #EEF3F7;
+    color: #3E5C76;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .gmap-link-btn:hover {
+    background: #E2ECF3;
+  }
+
   /* ===== Toast ===== */
   .toast {
     position: fixed;
@@ -861,7 +899,7 @@
     border-radius: 999px;
     font-size: 12px;
     font-weight: 500;
-    z-index: 999;
+    z-index: 1100;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s, transform 0.2s;
@@ -1030,11 +1068,14 @@
       <div class="map-box">
         <div class="map-toolbar">
           <div style="color:var(--ink-2); font-size:11.5px;">สีหมุด: <strong style="color:var(--accent);">เขียว</strong> ผ่าน · <strong style="color:var(--warn);">ส้ม</strong> รอเอกสาร · <strong style="color:var(--danger);">แดง</strong> ตกเกณฑ์</div>
-          <span class="badge badge-neutral">ภาพถ่ายดาวเทียม</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="badge badge-neutral">ภาพถ่ายดาวเทียม</span>
+            <button type="button" class="btn btn-sm" id="btnOverviewFs">ขยายเต็มจอ</button>
+          </div>
         </div>
         <div id="overviewMap" class="map-canvas overview"></div>
       </div>
-      <div class="field-hint" style="margin-top:6px;">ภาพถ่ายดาวเทียมแบบไม่ติดลายน้ำ (Esri World Imagery) — กดที่หมุดเพื่อดูสรุปคะแนนและเปิดแก้ไขได้ทันที</div>
+      <div class="field-hint" style="margin-top:6px;">ภาพถ่ายดาวเทียมแบบไม่ติดลายน้ำ (Esri World Imagery) — กดที่หมุดเพื่อดูสรุปคะแนน เปิดแก้ไข หรือเปิดใน Google Maps ได้ทันที</div>
     </div>
   </section>
 
@@ -1225,9 +1266,12 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" id="btnUseMyLoc">ใช้ตำแหน่งปัจจุบัน</button>
               <button type="button" class="btn btn-sm btn-ghost" id="btnClearPin">ล้างหมุด</button>
-              <span class="field-hint">แตะบนแผนที่หรือลากหมุดเพื่อย้ายตำแหน่ง</span>
+              <span class="field-hint">แตะบนแผนที่ ลากหมุดเพื่อย้าย หรือกดที่หมุดเพื่อเปิด Google Maps</span>
             </div>
-            <span class="badge badge-neutral">ภาพถ่ายดาวเทียม</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge badge-neutral">ภาพถ่ายดาวเทียม</span>
+              <button type="button" class="btn btn-sm" id="btnInspectFs">ขยายเต็มจอ</button>
+            </div>
           </div>
           <div id="inspectMap" class="map-canvas"></div>
         </div>
@@ -1798,6 +1842,26 @@
     return u && typeof u.lat === 'number' && isFinite(u.lat) && typeof u.lng === 'number' && isFinite(u.lng);
   }
 
+  function gmapsUrl(lat, lng) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}`;
+  }
+
+  function toggleMapFullscreen(mapId, btnId) {
+    const canvas = document.getElementById(mapId);
+    const btn = document.getElementById(btnId);
+    if (!canvas || !btn) return;
+    const box = canvas.closest('.map-box');
+    const isFs = box.classList.toggle('is-fullscreen');
+    document.body.classList.toggle('map-fs-open', isFs);
+    btn.textContent = isFs ? 'ย่อกลับ' : 'ขยายเต็มจอ';
+
+    const targetMap = mapId === 'overviewMap' ? overviewMap : inspectMap;
+    if (targetMap) {
+      setTimeout(() => targetMap.invalidateSize(), 80);
+      setTimeout(() => targetMap.invalidateSize(), 260);
+    }
+  }
+
   function renderOverviewMap() {
     const container = document.getElementById('overviewMap');
     if (!container) return;
@@ -1822,11 +1886,14 @@
       const color = e.dealbreakers.length > 0 ? '#A12B2B' : (e.readyToDeposit ? '#1D4D42' : '#B7791F');
       const m = L.marker([u.lat, u.lng], { icon: makePinIcon(color) }).addTo(overviewLayerGroup);
       m.bindPopup(`
-        <div style="min-width:170px;">
+        <div style="min-width:185px;">
           <div style="font-weight:700; color:#181715; margin-bottom:2px;">${escapeHtml(u.name)}</div>
           <div style="color:#7A756C; font-size:11px;">${fmtNum(u.price)} บาท · ${fmtNum(u.size, 2)} ตร.ม.</div>
           <div style="margin:5px 0; font-size:11.5px;">คะแนนรวม <strong>${e.totalScore}/100</strong> · ทำเล <strong>${e.locationScore}</strong></div>
-          <button type="button" onclick="window.__openUnitFromMap('${u.id}')" style="margin-top:3px; padding:4px 9px; font-size:11px; border:1px solid #1D4D42; background:#1D4D42; color:#fff; border-radius:4px; cursor:pointer; font-family:inherit;">แก้ไข / ตรวจ</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" onclick="window.__openUnitFromMap('${u.id}')" style="padding:4px 9px; font-size:11px; border:1px solid #1D4D42; background:#1D4D42; color:#fff; border-radius:4px; cursor:pointer; font-family:inherit;">แก้ไข / ตรวจ</button>
+            <a class="gmap-link-btn" href="${gmapsUrl(u.lat, u.lng)}" target="_blank" rel="noopener noreferrer">เปิด Google Maps</a>
+          </div>
         </div>
       `);
       bounds.push([u.lat, u.lng]);
@@ -1848,6 +1915,10 @@
   }
 
   window.__openUnitFromMap = function(unitId) {
+    const openBox = document.querySelector('.map-box.is-fullscreen');
+    if (openBox && openBox.querySelector('#overviewMap')) {
+      toggleMapFullscreen('overviewMap', 'btnOverviewFs');
+    }
     state.selectedUnitId = unitId;
     saveState();
     switchMode('inspect');
@@ -1873,6 +1944,13 @@
         showToast('อัปเดตตำแหน่งหมุดแล้ว');
       });
     }
+    inspectMarker.bindPopup(`
+      <div style="min-width:170px;">
+        <div style="font-weight:700; color:#181715; margin-bottom:3px;">${escapeHtml(u.name || 'ตำแหน่งที่ปักหมุด')}</div>
+        <div style="font-size:11px; color:#7A756C; margin-bottom:6px;">${u.lat}, ${u.lng}</div>
+        <a class="gmap-link-btn" href="${gmapsUrl(u.lat, u.lng)}" target="_blank" rel="noopener noreferrer">เปิดใน Google Maps</a>
+      </div>
+    `);
     if (pan) inspectMap.setView([u.lat, u.lng], Math.max(inspectMap.getZoom(), 15));
   }
 
@@ -2555,6 +2633,22 @@
     if (inspectMarker && inspectMap) { inspectMap.removeLayer(inspectMarker); inspectMarker = null; }
     saveState();
     showToast('ล้างหมุดตำแหน่งแล้ว');
+  });
+
+  // Fullscreen map toggles
+  document.getElementById('btnOverviewFs').addEventListener('click', () => {
+    toggleMapFullscreen('overviewMap', 'btnOverviewFs');
+  });
+  document.getElementById('btnInspectFs').addEventListener('click', () => {
+    toggleMapFullscreen('inspectMap', 'btnInspectFs');
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      const openBox = document.querySelector('.map-box.is-fullscreen');
+      if (!openBox) return;
+      if (openBox.querySelector('#overviewMap')) toggleMapFullscreen('overviewMap', 'btnOverviewFs');
+      if (openBox.querySelector('#inspectMap')) toggleMapFullscreen('inspectMap', 'btnInspectFs');
+    }
   });
 
   renderFilter();
