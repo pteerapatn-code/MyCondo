@@ -870,7 +870,10 @@
         <h1 class="section-title">คัดกรองเร็วด้วยต้นทุนจริง &amp; ทำเล</h1>
         <p class="section-desc">ตั้งเงื่อนไขที่รับไม่ได้ (Dealbreaker) เพื่อตัดห้องที่ไม่ผ่านเกณฑ์ก่อนเสียเวลาเดินทางไปดูหน้างาน</p>
       </div>
-      <button class="btn btn-sm btn-ghost" id="btnResetSample" type="button">รีเซ็ตข้อมูลตัวอย่าง</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-danger" id="btnClearAll" type="button">ล้างข้อมูลทั้งหมด</button>
+        <button class="btn btn-sm btn-ghost" id="btnResetSample" type="button">รีเซ็ตข้อมูลตัวอย่าง</button>
+      </div>
     </div>
 
     <div class="kpi-row" id="filterKpis"></div>
@@ -952,6 +955,12 @@
       </button>
     </div>
 
+    <div id="inspectEmptyState" class="panel hidden" style="text-align:center; padding:36px 20px;">
+      <div style="font-size:15px; font-weight:600; color:var(--ink); margin-bottom:6px;">ยังไม่มีข้อมูลห้องในรายการ</div>
+      <div style="font-size:12.5px; color:var(--ink-3); margin-bottom:14px;">ข้อมูลถูกล้างเรียบร้อยแล้ว สามารถเพิ่มห้องใหม่เพื่อเริ่มเปรียบเทียบได้ทันที</div>
+      <button class="btn btn-primary" id="btnAddFirstUnit" type="button">+ เพิ่มห้องแรก</button>
+    </div>
+    <div id="inspectContent">
     <div class="unit-strip" id="unitStrip"></div>
     <div id="inspectAlert"></div>
     <div class="kpi-row" id="unitLiveCalc"></div>
@@ -1229,6 +1238,7 @@
         </button>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- ================= MODE 3: FINAL SHOWDOWN ================= -->
@@ -1407,7 +1417,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.units) && parsed.units.length > 0) return migrateState(parsed);
+        if (parsed && Array.isArray(parsed.units)) return migrateState(parsed);
       }
     } catch (e) {}
     return createSampleState();
@@ -1825,6 +1835,12 @@
       });
     });
 
+    const hasUnits = state.units.length > 0;
+    document.getElementById('inspectEmptyState').classList.toggle('hidden', hasUnits);
+    document.getElementById('inspectContent').classList.toggle('hidden', !hasUnits);
+    document.getElementById('btnDeleteUnit').classList.toggle('hidden', !hasUnits);
+    if (!hasUnits) return;
+
     const u = getSelectedUnit();
     if (!u) return;
     const e = evaluateUnit(u);
@@ -2116,12 +2132,26 @@
   document.getElementById('btnDeleteUnit').addEventListener('click', () => {
     const u = getSelectedUnit();
     if (!u) return;
-    if (state.units.length <= 1) { showToast('ต้องมีอย่างน้อย 1 ห้องในรายการ'); return; }
+    if (!confirm('ต้องการลบ "' + (u.name || 'ห้องนี้') + '" ใช่หรือไม่?')) return;
     state.units = state.units.filter(x => x.id !== u.id);
-    state.selectedUnitId = state.units[0].id;
+    state.selectedUnitId = state.units.length > 0 ? state.units[0].id : null;
     saveState();
     renderInspect();
     showToast('ลบห้องเรียบร้อยแล้ว');
+  });
+
+  document.getElementById('btnClearAll').addEventListener('click', () => {
+    if (state.units.length === 0) { showToast('ไม่มีข้อมูลให้ล้างแล้ว'); return; }
+    if (!confirm('ต้องการล้างข้อมูลห้องทั้งหมด (' + state.units.length + ' ห้อง) ใช่หรือไม่?')) return;
+    state.units = [];
+    state.selectedUnitId = null;
+    saveState();
+    renderFilter();
+    showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+  });
+
+  document.getElementById('btnAddFirstUnit').addEventListener('click', () => {
+    document.getElementById('btnAddUnit').click();
   });
 
   document.getElementById('btnResetSample').addEventListener('click', () => {
