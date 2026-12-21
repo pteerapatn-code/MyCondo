@@ -7,6 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  if (typeof window.L === 'undefined') {
+    document.write('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">');
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"><\/script>');
+  }
+</script>
 <style>
   :root {
     --bg: #F4F2EC;
@@ -773,6 +781,74 @@
   }
   .pc-col ul { margin: 4px 0 0 15px; padding: 0; line-height: 1.45; }
 
+  /* ===== Interactive Map (Watermark-Free) ===== */
+  .map-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-soft);
+    position: relative;
+  }
+  .map-canvas {
+    width: 100%;
+    height: 300px;
+    z-index: 1;
+    background: #EAE7E0;
+  }
+  .map-canvas.overview { height: 290px; }
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+  .layer-group {
+    display: inline-flex;
+    background: var(--surface-muted);
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+  .layer-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .layer-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+  }
+  .leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    font-family: var(--font);
+    box-shadow: 0 4px 14px rgba(24,23,21,0.14);
+  }
+  .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
+  .leaflet-control-attribution { font-size: 9px !important; opacity: 0.7; }
+  .pin-dot {
+    width: 18px; height: 18px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
   /* ===== Toast ===== */
   .toast {
     position: fixed;
@@ -940,6 +1016,30 @@
     </div>
 
     <div class="mobile-unit-list" id="mobileUnitList"></div>
+
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-title">
+        <span class="panel-title-left">
+          <span class="icon-chip slate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </span>
+          แผนที่รวมตำแหน่งทุกห้อง (ไม่มีลายน้ำ)
+        </span>
+        <span class="badge badge-neutral num" id="mapPinnedCount">ปักหมุดแล้ว 0 ห้อง</span>
+      </div>
+      <div class="map-box">
+        <div class="map-toolbar">
+          <div style="color:var(--ink-2); font-size:11.5px;">สีหมุด: <strong style="color:var(--accent);">เขียว</strong> ผ่าน · <strong style="color:var(--warn);">ส้ม</strong> รอเอกสาร · <strong style="color:var(--danger);">แดง</strong> ตกเกณฑ์</div>
+          <div class="layer-group" id="overviewLayerBtns">
+            <button type="button" class="layer-btn active" data-layer="voyager">แผนที่ถนน</button>
+            <button type="button" class="layer-btn" data-layer="clean">แผนที่เรียบ</button>
+            <button type="button" class="layer-btn" data-layer="sat">ดาวเทียม</button>
+          </div>
+        </div>
+        <div id="overviewMap" class="map-canvas overview"></div>
+      </div>
+      <div class="field-hint" style="margin-top:6px;">ข้อมูลแผนที่เปิดแบบไม่ติดลายน้ำ (Carto / OpenStreetMap / Esri) — กดที่หมุดเพื่อดูสรุปคะแนนและเปิดแก้ไขได้ทันที</div>
+    </div>
   </section>
 
   <!-- ================= MODE 2: ON-SITE INSPECTOR ================= -->
@@ -1102,6 +1202,42 @@
         <div class="field" style="grid-column: span 2;">
           <label>หมายเหตุทำเล (จุดเด่น/จุดด้อยเฉพาะย่าน)</label>
           <input type="text" id="uLocationNote" placeholder="เช่น ใกล้สวนสาธารณะสำหรับวิ่งหลังเลิกงาน, ซอยเชื่อมทางลัดไปถนนใหญ่ได้, ระวังน้ำขังช่วงฝนตกหนัก">
+        </div>
+      </div>
+
+      <!-- Coordinate & Interactive Map Picker -->
+      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="grid-3" style="margin-bottom:10px; align-items:end;">
+          <div class="field">
+            <label>ละติจูด (Latitude)</label>
+            <input type="number" id="uLat" step="0.000001" placeholder="เช่น 13.860200" class="num">
+          </div>
+          <div class="field">
+            <label>ลองจิจูด (Longitude)</label>
+            <input type="number" id="uLng" step="0.000001" placeholder="เช่น 100.629500" class="num">
+          </div>
+          <div class="field">
+            <label>วางพิกัดด่วน หรือ ลิงก์ Google Maps</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="uMapPaste" placeholder="13.86, 100.62 หรือวาง URL">
+              <button type="button" class="btn btn-sm" id="btnParseMapUrl" style="white-space:nowrap;">ปักหมุด</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-box">
+          <div class="map-toolbar">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnUseMyLoc">ใช้ตำแหน่งปัจจุบัน</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnClearPin">ล้างหมุด</button>
+              <span class="field-hint">แตะบนแผนที่หรือลากหมุดเพื่อย้ายตำแหน่ง</span>
+            </div>
+            <div class="layer-group" id="inspectLayerBtns">
+              <button type="button" class="layer-btn active" data-layer="voyager">แผนที่ถนน</button>
+              <button type="button" class="layer-btn" data-layer="clean">แผนที่เรียบ</button>
+              <button type="button" class="layer-btn" data-layer="sat">ดาวเทียม</button>
+            </div>
+          </div>
+          <div id="inspectMap" class="map-canvas"></div>
         </div>
       </div>
     </div>
@@ -1368,6 +1504,7 @@
           price: 1500000, size: 30.30, fee: 38, extraParkingCost: 0, marketSqm: 54000, rent: 7500, liquidity: 4,
           commuteMin: 35, transitKm: 1.5, commuteScore: 4, accessScore: 4, amenityScore: 4, safetyNight: 4, growthScore: 4,
           locationNote: 'ติดถนนรามอินทรา ใกล้ทางด่วนและจุดเชื่อมต่อสายสีชมพู ต้องเช็กเวลารถติดช่วงเร่งด่วน',
+          lat: 13.8602, lng: 100.6295,
           parkingPct: 50, carMoto: 'yes', multiDay: 'check', nightCrowd: 3, direction: 5, viewScore: 4,
           physical: { noLeak: true, noNoise: true, noSmell: true, buildingGood: true, noFlood: false, floorOk: false },
           docs: { juristicRules: false, debtFree: false, refundClause: false, defectClause: false, parkingVerified: false, noRedFlag: true },
@@ -1379,6 +1516,7 @@
           price: 1690000, size: 26.0, fee: 55, extraParkingCost: 0, marketSqm: 62000, rent: 8500, liquidity: 4,
           commuteMin: 25, transitKm: 2.2, commuteScore: 4, accessScore: 3, amenityScore: 4, safetyNight: 4, growthScore: 4,
           locationNote: 'เดินทางเข้าเมืองใกล้ขึ้นทางประชาชื่น แต่ซอยเข้า–ออกบางช่วงคับคั่ง',
+          lat: 13.8673, lng: 100.5568,
           parkingPct: 33, carMoto: 'limited', multiDay: 'check', nightCrowd: 3, direction: 4, viewScore: 4,
           physical: { noLeak: true, noNoise: true, noSmell: true, buildingGood: true, noFlood: true, floorOk: true },
           docs: { juristicRules: false, debtFree: true, refundClause: true, defectClause: true, parkingVerified: false, noRedFlag: true },
@@ -1402,6 +1540,8 @@
       growthScore: 3,
       viewScore: 3,
       locationNote: '',
+      lat: null,
+      lng: null,
       physical: {},
       docs: {},
       ...u
@@ -1635,6 +1775,186 @@
     `).join('') + (topUnits.length === 0 ? '<div class="field-hint">ยังไม่มีห้องสำหรับแสดงแผนภูมิ</div>' : '');
   }
 
+  /* ================= WATERMARK-FREE MAPS (LEAFLET) ================= */
+  let overviewMap = null, overviewTile = null, overviewLayerGroup = null, overviewLayerType = 'voyager';
+  let inspectMap = null, inspectTile = null, inspectMarker = null, inspectLayerType = 'voyager';
+
+  function showMapUnavailable(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#57534E;font-size:12.5px;gap:6px;"><strong>ไม่สามารถโหลดแผนที่ได้ในขณะนี้</strong><span>กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ (ยังสามารถกรอกพิกัดละติจูด/ลองจิจูดเก็บไว้ได้ตามปกติ)</span></div>';
+  }
+
+  function createTileLayer(type) {
+    if (type === 'clean') {
+      return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      });
+    }
+    if (type === 'sat') {
+      return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      });
+    }
+    return L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 20,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    });
+  }
+
+  function makePinIcon(color) {
+    return L.divIcon({
+      className: '',
+      html: `<div class="pin-dot" style="background:${color};"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 18],
+      popupAnchor: [0, -18]
+    });
+  }
+
+  function hasCoords(u) {
+    return u && typeof u.lat === 'number' && isFinite(u.lat) && typeof u.lng === 'number' && isFinite(u.lng);
+  }
+
+  function renderOverviewMap() {
+    const container = document.getElementById('overviewMap');
+    if (!container) return;
+    if (typeof L === 'undefined') {
+      showMapUnavailable('overviewMap');
+      return;
+    }
+
+    if (!overviewMap) {
+      overviewMap = L.map('overviewMap', { scrollWheelZoom: false }).setView([13.79, 100.56], 11);
+      overviewTile = createTileLayer(overviewLayerType).addTo(overviewMap);
+      overviewLayerGroup = L.layerGroup().addTo(overviewMap);
+    }
+
+    overviewLayerGroup.clearLayers();
+    const pinned = state.units.filter(hasCoords);
+    document.getElementById('mapPinnedCount').textContent = 'ปักหมุดแล้ว ' + pinned.length + ' ห้อง';
+
+    const bounds = [];
+    pinned.forEach(u => {
+      const e = evaluateUnit(u);
+      const color = e.dealbreakers.length > 0 ? '#A12B2B' : (e.readyToDeposit ? '#1D4D42' : '#B7791F');
+      const m = L.marker([u.lat, u.lng], { icon: makePinIcon(color) }).addTo(overviewLayerGroup);
+      m.bindPopup(`
+        <div style="min-width:170px;">
+          <div style="font-weight:700; color:#181715; margin-bottom:2px;">${escapeHtml(u.name)}</div>
+          <div style="color:#7A756C; font-size:11px;">${fmtNum(u.price)} บาท · ${fmtNum(u.size, 2)} ตร.ม.</div>
+          <div style="margin:5px 0; font-size:11.5px;">คะแนนรวม <strong>${e.totalScore}/100</strong> · ทำเล <strong>${e.locationScore}</strong></div>
+          <button type="button" onclick="window.__openUnitFromMap('${u.id}')" style="margin-top:3px; padding:4px 9px; font-size:11px; border:1px solid #1D4D42; background:#1D4D42; color:#fff; border-radius:4px; cursor:pointer; font-family:inherit;">แก้ไข / ตรวจ</button>
+        </div>
+      `);
+      bounds.push([u.lat, u.lng]);
+    });
+
+    const refreshView = () => {
+      if (!overviewMap) return;
+      overviewMap.invalidateSize();
+      if (bounds.length === 1) {
+        overviewMap.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        overviewMap.fitBounds(bounds, { padding: [36, 36] });
+      } else {
+        overviewMap.setView([13.79, 100.56], 11);
+      }
+    };
+    setTimeout(refreshView, 100);
+    setTimeout(refreshView, 350);
+  }
+
+  window.__openUnitFromMap = function(unitId) {
+    state.selectedUnitId = unitId;
+    saveState();
+    switchMode('inspect');
+  };
+
+  function setInspectPin(lat, lng, pan = true) {
+    const u = getSelectedUnit();
+    if (!u) return;
+    u.lat = Number(Number(lat).toFixed(6));
+    u.lng = Number(Number(lng).toFixed(6));
+    document.getElementById('uLat').value = u.lat;
+    document.getElementById('uLng').value = u.lng;
+
+    if (!inspectMap || typeof L === 'undefined') return;
+    if (inspectMarker) {
+      inspectMarker.setLatLng([u.lat, u.lng]);
+    } else {
+      inspectMarker = L.marker([u.lat, u.lng], { draggable: true, icon: makePinIcon('#1D4D42') }).addTo(inspectMap);
+      inspectMarker.on('dragend', () => {
+        const pos = inspectMarker.getLatLng();
+        setInspectPin(pos.lat, pos.lng, false);
+        saveState();
+        showToast('อัปเดตตำแหน่งหมุดแล้ว');
+      });
+    }
+    if (pan) inspectMap.setView([u.lat, u.lng], Math.max(inspectMap.getZoom(), 15));
+  }
+
+  function renderInspectMap(u) {
+    const container = document.getElementById('inspectMap');
+    if (!container) return;
+    if (typeof L === 'undefined') {
+      showMapUnavailable('inspectMap');
+      return;
+    }
+
+    if (!inspectMap) {
+      inspectMap = L.map('inspectMap', { scrollWheelZoom: true }).setView([13.79, 100.56], 12);
+      inspectTile = createTileLayer(inspectLayerType).addTo(inspectMap);
+      inspectMap.on('click', (ev) => {
+        setInspectPin(ev.latlng.lat, ev.latlng.lng, false);
+        saveState();
+        showToast('ปักหมุดตำแหน่งแล้ว');
+      });
+    }
+
+    if (inspectMarker) {
+      inspectMap.removeLayer(inspectMarker);
+      inspectMarker = null;
+    }
+
+    const refreshInspect = () => {
+      if (!inspectMap) return;
+      inspectMap.invalidateSize();
+      if (hasCoords(u)) {
+        setInspectPin(u.lat, u.lng, true);
+      } else {
+        inspectMap.setView([13.79, 100.56], 11);
+      }
+    };
+    setTimeout(refreshInspect, 100);
+    setTimeout(refreshInspect, 350);
+  }
+
+  function parseCoordsOrUrl(text) {
+    if (!text) return null;
+    const s = String(text).trim();
+    if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(s)) {
+      return { shortLink: true };
+    }
+    // Pattern 1: Google Maps exact pin !3dLAT!4dLNG
+    let m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    // Pattern 2: @lat,lng (Google Maps URL)
+    m = s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    // Pattern 3: q=lat,lng or ll=lat,lng
+    m = s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    // Pattern 4: plain "lat, lng" (even with parentheses/spaces)
+    m = s.match(/(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    return null;
+  }
+
   function getSelectedUnit() {
     let u = state.units.find(x => x.id === state.selectedUnitId);
     if (!u && state.units.length > 0) {
@@ -1698,6 +2018,7 @@
     if (evals.length === 0) {
       tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:28px; color:var(--ink-3);">ยังไม่มีห้อง กดปุ่ม "+ เพิ่มห้อง" ด้านบนเพื่อเริ่มต้น</td></tr>';
       mobileList.innerHTML = '<div class="panel" style="text-align:center; color:var(--ink-3);">ยังไม่มีห้อง กดปุ่ม "+ เพิ่มห้อง" ด้านบนเพื่อเริ่มต้น</div>';
+      renderOverviewMap();
       return;
     }
 
@@ -1773,6 +2094,7 @@
       `;
     }).join('');
 
+    renderOverviewMap();
     document.querySelectorAll('[data-open-unit]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.selectedUnitId = btn.getAttribute('data-open-unit');
@@ -1869,7 +2191,10 @@
       if (el) el.value = u[prop] ?? '';
     });
 
+    document.getElementById('uLat').value = hasCoords(u) ? u.lat : '';
+    document.getElementById('uLng').value = hasCoords(u) ? u.lng : '';
     updateLiveSummary(u);
+    renderInspectMap(u);
 
     document.getElementById('physBadge').textContent = e.physDone + '/' + e.physTotal;
     document.getElementById('physBar').style.width = ((e.physDone / e.physTotal) * 100) + '%';
@@ -2111,7 +2436,7 @@
     state.units.push({
       id, type: 'resale', name: 'ห้องใหม่ #' + (state.units.length + 1), zone: '',
       price: 1600000, size: 28, fee: 40, extraParkingCost: 0, marketSqm: 58000, rent: 7500, liquidity: 3,
-      commuteMin: 30, transitKm: 1.5, commuteScore: 3, accessScore: 3, amenityScore: 3, safetyNight: 3, growthScore: 3, locationNote: '',
+      commuteMin: 30, transitKm: 1.5, commuteScore: 3, accessScore: 3, amenityScore: 3, safetyNight: 3, growthScore: 3, locationNote: '', lat: null, lng: null,
       parkingPct: 45, carMoto: 'yes', multiDay: 'check', nightCrowd: 3, direction: 4, viewScore: 3,
       physical: {}, docs: {}, factNote: '', feelNote: ''
     });
@@ -2192,6 +2517,87 @@
       ev.target.value = '';
     };
     reader.readAsText(file);
+  });
+
+  // Map layer switchers
+  document.querySelectorAll('#overviewLayerBtns .layer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#overviewLayerBtns .layer-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      overviewLayerType = btn.getAttribute('data-layer');
+      if (overviewMap && overviewTile) overviewMap.removeLayer(overviewTile);
+      if (overviewMap && typeof L !== 'undefined') overviewTile = createTileLayer(overviewLayerType).addTo(overviewMap);
+    });
+  });
+
+  document.querySelectorAll('#inspectLayerBtns .layer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#inspectLayerBtns .layer-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      inspectLayerType = btn.getAttribute('data-layer');
+      if (inspectMap && inspectTile) inspectMap.removeLayer(inspectTile);
+      if (inspectMap && typeof L !== 'undefined') inspectTile = createTileLayer(inspectLayerType).addTo(inspectMap);
+    });
+  });
+
+  // Lat/Lng direct input
+  ['uLat', 'uLng'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      const u = getSelectedUnit();
+      if (!u) return;
+      const lat = parseFloat(document.getElementById('uLat').value);
+      const lng = parseFloat(document.getElementById('uLng').value);
+      if (isFinite(lat) && isFinite(lng)) {
+        setInspectPin(lat, lng, true);
+        saveState();
+        showToast('อัปเดตพิกัดบนแผนที่แล้ว');
+      }
+    });
+  });
+
+  // Parse pasted coords / Google Maps URL
+  document.getElementById('btnParseMapUrl').addEventListener('click', () => {
+    const u = getSelectedUnit();
+    if (!u) return;
+    const raw = document.getElementById('uMapPaste').value;
+    const coords = parseCoordsOrUrl(raw);
+    if (!coords) {
+      showToast('ไม่พบพิกัด กรุณาวางตัวเลข เช่น 13.8602, 100.6295');
+      return;
+    }
+    if (coords.shortLink) {
+      showToast('ลิงก์ย่อเปิดอ่านพิกัดตรงๆ ไม่ได้ ให้ก๊อปตัวเลขพิกัดจาก Google Maps มาวางแทน');
+      return;
+    }
+    setInspectPin(coords.lat, coords.lng, true);
+    document.getElementById('uMapPaste').value = '';
+    saveState();
+    showToast('ปักหมุดพิกัดเรียบร้อย');
+  });
+
+  // Geolocation
+  document.getElementById('btnUseMyLoc').addEventListener('click', () => {
+    if (!navigator.geolocation) { showToast('เบราว์เซอร์ไม่รองรับการดึงตำแหน่ง'); return; }
+    showToast('กำลังค้นหาตำแหน่งปัจจุบัน...');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setInspectPin(pos.coords.latitude, pos.coords.longitude, true);
+      saveState();
+      showToast('ปักหมุดตำแหน่งปัจจุบันแล้ว');
+    }, () => {
+      showToast('ไม่สามารถดึงตำแหน่งได้ กรุณาอนุญาตสิทธิ์ Location หรือแตะปักหมุดบนแผนที่เอง');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+
+  // Clear pin
+  document.getElementById('btnClearPin').addEventListener('click', () => {
+    const u = getSelectedUnit();
+    if (!u) return;
+    u.lat = null; u.lng = null;
+    document.getElementById('uLat').value = '';
+    document.getElementById('uLng').value = '';
+    if (inspectMarker && inspectMap) { inspectMap.removeLayer(inspectMarker); inspectMarker = null; }
+    saveState();
+    showToast('ล้างหมุดตำแหน่งแล้ว');
   });
 
   renderFilter();
